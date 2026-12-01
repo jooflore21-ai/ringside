@@ -17,6 +17,11 @@ def conferir_senha(senha: str, senha_hash: str) -> bool:
     return bcrypt.checkpw(senha.encode(), senha_hash.encode())
 
 
+# Usado no login quando o e-mail não existe: o bcrypt roda do mesmo jeito,
+# e o tempo de resposta não revela quais e-mails têm conta.
+HASH_FICTICIO = gerar_hash("senha-ficticia-so-para-igualar-o-tempo")
+
+
 def criar_token(usuario_id: int, papel: str) -> str:
     s = obter_settings()
     agora = datetime.now(timezone.utc)
@@ -32,4 +37,5 @@ def criar_token(usuario_id: int, papel: str) -> str:
 def ler_token(token: str) -> dict:
     """Lança jwt.InvalidTokenError se o token for inválido ou expirado."""
     s = obter_settings()
-    return jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algoritmo])
+    # Algoritmo escolhido pelo servidor, e token sem validade ou sem dono é recusado.
+    return jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algoritmo], options={"require": ["exp", "sub"]})

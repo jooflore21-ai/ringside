@@ -9,7 +9,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.core.config import obter_settings
 from app.core.seguranca import gerar_hash
@@ -30,12 +30,14 @@ def _data(texto: str) -> datetime:
 
 def executar() -> None:
     s = obter_settings()
+    # A API grava e compara e-mails em minúsculas; o do administrador segue a mesma regra.
+    admin_email = s.admin_email.strip().lower()
     with SessaoLocal() as sessao, sessao.begin():
-        if sessao.scalar(select(Usuario).where(Usuario.email == s.admin_email)):
+        if sessao.scalar(select(Usuario).where(func.lower(Usuario.email) == admin_email)):
             print("   Seed já aplicado, nada a fazer.")
             return
 
-        sessao.add(Usuario(nome="Booker", email=s.admin_email,
+        sessao.add(Usuario(nome="Booker", email=admin_email,
                            senha_hash=gerar_hash(s.admin_senha), papel="admin"))
 
         ingressos, camisetas, colecionaveis = (

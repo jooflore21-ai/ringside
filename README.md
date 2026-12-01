@@ -35,6 +35,21 @@ Ao subir, a API aplica as migrations e roda o seed (1 admin, 3 categorias,
 
 Recomeçar do zero (apaga o banco): `docker compose down -v && docker compose up --build`
 
+## Testes
+
+Com o sistema no ar:
+
+```bash
+docker compose exec api sh -c "pip install -r requirements-dev.txt && pytest"
+```
+
+Os testes usam um banco separado (`<POSTGRES_DB>_teste`) e não mexem nos dados da loja.
+
+## Como o projeto é desenvolvido
+
+- **Spec-driven development:** cada fase começa pela especificação em [`docs/specs/`](docs/specs/README.md).
+- **Mobile first:** as telas são desenhadas para 360 px e depois ampliadas.
+
 ## Estrutura
 
 ```
@@ -55,7 +70,10 @@ frontend/
     contexts/      AuthContext e CarrinhoContext
     components/    componentes reutilizáveis
     pages/         telas
-docs/              modelo lógico e DER
+    hooks/         lógica compartilhada entre telas
+    validacao/     validação no cliente
+backend/tests/     testes da API (pytest)
+docs/              modelo lógico, DER e specs
 ```
 
 ## Fluxo de trabalho no Git

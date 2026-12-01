@@ -3,6 +3,8 @@ import Layout from './components/Layout'
 import RotaProtegida from './components/RotaProtegida'
 import Inicio from './pages/Inicio'
 import EmConstrucao from './pages/EmConstrucao'
+import Login from './pages/Login'
+import Cadastro from './pages/Cadastro'
 
 // As 6 telas mínimas do trabalho já têm rota; cada uma ganha conteúdo nas próximas etapas.
 export default function App() {
@@ -12,8 +14,8 @@ export default function App() {
         <Route index element={<Inicio />} />
         <Route path="produtos/:id" element={<EmConstrucao titulo="Detalhe do produto" />} />
         <Route path="carrinho" element={<EmConstrucao titulo="Carrinho" />} />
-        <Route path="login" element={<EmConstrucao titulo="Entrar" />} />
-        <Route path="cadastro" element={<EmConstrucao titulo="Criar conta" />} />
+        <Route path="login" element={<Login />} />
+        <Route path="cadastro" element={<Cadastro />} />
 
         <Route element={<RotaProtegida />}>
           <Route path="meus-pedidos" element={<EmConstrucao titulo="Meus pedidos" />} />
