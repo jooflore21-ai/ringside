@@ -44,15 +44,48 @@ class SemPermissao(ErroDominio):
     status, tipo, titulo = 403, "sem-permissao", "Acesso negado"
 
 
-def _problema(request: Request, status: int, tipo: str, titulo: str, detalhe, **extra):
-    corpo = {
+def _corpo(status: int, tipo: str, titulo: str, detalhe, instancia: str, **extra) -> dict:
+    return {
         "type": f"/erros/{tipo}",
         "title": titulo,
         "status": status,
         "detail": detalhe,
-        "instance": request.url.path,
+        "instance": instancia,
         **extra,
     }
+
+
+def exemplo_problema(status: int, tipo: str, titulo: str, detalhe: str, instancia: str, **extra) -> dict:
+    """Exemplo de resposta de erro para o Swagger (parâmetro `responses` das rotas)."""
+    corpo = _corpo(status, tipo, titulo, detalhe, instancia, **extra)
+    return {"description": titulo, "content": {"application/problem+json": {"example": corpo}}}
+
+
+# Mensagens do Pydantic em português; {chaves} vêm do contexto do erro.
+_MENSAGENS = {
+    "missing": "Campo obrigatório.",
+    "extra_forbidden": "Campo não permitido.",
+    "string_type": "Deve ser um texto.",
+    "string_too_short": "Use pelo menos {min_length} caracteres.",
+    "string_too_long": "Use no máximo {max_length} caracteres.",
+    "json_invalid": "O corpo da requisição não é um JSON válido.",
+    "model_attributes_type": "Envie um objeto JSON.",
+}
+
+
+def _mensagem(erro: dict) -> str:
+    modelo = _MENSAGENS.get(erro["type"])
+    if modelo:
+        return modelo.format(**erro.get("ctx", {}))
+    texto = erro["msg"]
+    if texto.startswith("value is not a valid email address"):
+        return "Informe um e-mail válido."
+    # Validadores próprios já escrevem em português; o Pydantic só acrescenta este prefixo.
+    return texto.removeprefix("Value error, ")
+
+
+def _problema(request: Request, status: int, tipo: str, titulo: str, detalhe, **extra):
+    corpo = _corpo(status, tipo, titulo, detalhe, request.url.path, **extra)
     headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
     return JSONResponse(corpo, status_code=status, media_type="application/problem+json", headers=headers)
 
@@ -70,7 +103,7 @@ def registrar_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validacao(request: Request, exc: RequestValidationError):
         campos = [
-            {"campo": ".".join(str(p) for p in e["loc"][1:]), "mensagem": e["msg"]}
+            {"campo": ".".join(str(p) for p in e["loc"][1:]), "mensagem": _mensagem(e)}
             for e in exc.errors()
         ]
         return _problema(
