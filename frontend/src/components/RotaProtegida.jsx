@@ -5,7 +5,7 @@ import EstadoRequisicao from './EstadoRequisicao'
 
 // Proteção no front é só experiência de uso. A segurança real está no back-end.
 export default function RotaProtegida({ somenteAdmin = false }) {
-  const { logado, ehAdmin, verificando, erroSessao, verificar } = useAuth()
+  const { logado, ehAdmin, verificando, erroSessao, sessaoExpirada, verificar } = useAuth()
   const local = useLocation()
 
   // Espera o /auth/me antes de decidir: recarregar a página não expulsa quem está logado.
@@ -18,7 +18,9 @@ export default function RotaProtegida({ somenteAdmin = false }) {
       </Stack>
     )
   }
-  if (!logado) return <Navigate to="/login" replace state={{ de: local.pathname + local.search }} />
+  if (!logado) {
+    return <Navigate to="/login" replace state={{ de: local.pathname + local.search, sessaoExpirada }} />
+  }
   if (somenteAdmin && !ehAdmin) return <Navigate to="/" replace />
   return <Outlet />
 }

@@ -5,6 +5,10 @@ import Inicio from './pages/Inicio'
 import EmConstrucao from './pages/EmConstrucao'
 import Login from './pages/Login'
 import Cadastro from './pages/Cadastro'
+import PainelAdmin from './pages/admin/PainelAdmin'
+import AdminCategorias from './pages/admin/AdminCategorias'
+import AdminProdutos from './pages/admin/AdminProdutos'
+import AdminProdutoForm from './pages/admin/AdminProdutoForm'
 
 // As 6 telas mínimas do trabalho já têm rota; cada uma ganha conteúdo nas próximas etapas.
 export default function App() {
@@ -22,7 +26,11 @@ export default function App() {
         </Route>
 
         <Route path="admin" element={<RotaProtegida somenteAdmin />}>
-          <Route index element={<EmConstrucao titulo="Área administrativa" />} />
+          <Route index element={<PainelAdmin />} />
+          <Route path="categorias" element={<AdminCategorias />} />
+          <Route path="produtos" element={<AdminProdutos />} />
+          <Route path="produtos/novo" element={<AdminProdutoForm />} />
+          <Route path="produtos/:id" element={<AdminProdutoForm />} />
         </Route>
 
         <Route path="*" element={<EmConstrucao titulo="Página não encontrada" />} />

@@ -30,10 +30,10 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.seguranca import gerar_hash  # noqa: E402
+from app.core.seguranca import criar_token, gerar_hash  # noqa: E402
 from app.db.sessao import SessaoLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base, Usuario  # noqa: E402
+from app.models import Base, Categoria, Produto, Usuario  # noqa: E402
 
 PASTA_BACKEND = Path(__file__).resolve().parent.parent
 
@@ -96,5 +96,42 @@ def criar_usuario(sessao, senha):
         sessao.add(usuario)
         sessao.commit()
         return usuario
+
+    return _criar
+
+
+def _cabecalho(usuario: Usuario) -> dict:
+    return {"Authorization": f"Bearer {criar_token(usuario.id, usuario.papel)}"}
+
+
+@pytest.fixture
+def cabecalho_admin(criar_usuario) -> dict:
+    return _cabecalho(criar_usuario("admin"))
+
+
+@pytest.fixture
+def cabecalho_cliente(criar_usuario) -> dict:
+    return _cabecalho(criar_usuario("cliente"))
+
+
+@pytest.fixture
+def criar_categoria(sessao):
+    def _criar(nome: str = "Camisetas", ativo: bool = True) -> Categoria:
+        categoria = Categoria(nome=nome, ativo=ativo)
+        sessao.add(categoria)
+        sessao.commit()
+        return categoria
+
+    return _criar
+
+
+@pytest.fixture
+def criar_produto(sessao):
+    def _criar(categoria: Categoria, nome: str = "Camiseta", ativo: bool = True, **campos) -> Produto:
+        dados = {"preco": "49.90", "estoque": 5, **campos}
+        produto = Produto(nome=nome, categoria_id=categoria.id, ativo=ativo, **dados)
+        sessao.add(produto)
+        sessao.commit()
+        return produto
 
     return _criar
