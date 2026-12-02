@@ -73,6 +73,7 @@ export function AuthProvider({ children }) {
     verificar,
     entrar,
     sair,
+    atualizarUsuario: setUsuario, // o perfil devolve o usuário já com o nome novo
   }), [usuario, verificando, erroSessao, sessaoExpirada, verificar, entrar, sair])
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

@@ -41,6 +41,13 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
     }
   }
 
+  // Esvazia o formulário (ex.: depois de trocar a senha).
+  const limpar = () => {
+    setValores(inicial)
+    setErros({})
+    setErroGeral(null)
+  }
+
   // Props prontas para um TextField.
   const campo = (nome) => ({
     id: nome,
@@ -63,5 +70,5 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
     onChange: (evento) => setValores((atuais) => ({ ...atuais, [nome]: evento.target.checked })),
   })
 
-  return { formulario, aoEnviar, campo, interruptor, erroGeral, enviando }
+  return { formulario, aoEnviar, campo, interruptor, limpar, erroGeral, enviando }
 }

@@ -39,9 +39,12 @@ export default function PedidoConfirmado() {
         </Stack>
       </Card>
 
-      <Button variant="contained" size="large" component={RouterLink} to="/" sx={{ alignSelf: { sm: 'flex-start' } }}>
-        Continuar comprando
-      </Button>
+      <Stack spacing={1.5} direction={{ xs: 'column', sm: 'row' }}>
+        <Button variant="contained" size="large" component={RouterLink} to={`/meus-pedidos/${pedido.id}`}>
+          Ver o pedido
+        </Button>
+        <Button variant="outlined" size="large" component={RouterLink} to="/">Continuar comprando</Button>
+      </Stack>
     </Stack>
   )
 }

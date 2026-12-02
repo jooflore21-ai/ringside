@@ -24,6 +24,10 @@ export default function MenuConta({ nome, ehAdmin, aoSair }) {
           {ehAdmin && (
             <MenuItem component={RouterLink} to="/admin" onClick={fechar} sx={{ minHeight: 44 }}>Admin</MenuItem>
           )}
+          {!ehAdmin && (
+            <MenuItem component={RouterLink} to="/meus-pedidos" onClick={fechar} sx={{ minHeight: 44 }}>Meus pedidos</MenuItem>
+          )}
+          <MenuItem component={RouterLink} to="/perfil" onClick={fechar} sx={{ minHeight: 44 }}>Meu perfil</MenuItem>
           <MenuItem onClick={() => { fechar(); aoSair() }} sx={{ minHeight: 44 }}>Sair</MenuItem>
         </Menu>
       </Box>
@@ -31,6 +35,8 @@ export default function MenuConta({ nome, ehAdmin, aoSair }) {
       <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, minWidth: 0 }}>
         <Typography noWrap sx={{ maxWidth: { sm: 180, md: 320 } }}>{nome}</Typography>
         {ehAdmin && <Button component={RouterLink} to="/admin">Admin</Button>}
+        {!ehAdmin && <Button component={RouterLink} to="/meus-pedidos">Meus pedidos</Button>}
+        <Button component={RouterLink} to="/perfil">Perfil</Button>
         <Button onClick={aoSair}>Sair</Button>
       </Box>
     </>
