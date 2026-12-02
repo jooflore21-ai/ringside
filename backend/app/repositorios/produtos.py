@@ -93,3 +93,22 @@ def buscar_visivel(sessao: Session, produto_id: int) -> Produto | None:
         .options(contains_eager(Produto.categoria))
         .where(Produto.id == produto_id, *_visiveis())
     )
+
+
+# --- Compra -------------------------------------------------------------------
+
+
+def travar_para_compra(sessao: Session, ids: list[int]) -> dict[int, tuple[Produto, bool]]:
+    """Trava as linhas dos produtos até o fim da transação. Devolve {id: (produto, categoria_ativa)}.
+
+    A ordem por id é sempre a mesma: dois pedidos que cruzam os mesmos produtos esperam
+    um pelo outro em fila, em vez de travar um ao outro (deadlock).
+    """
+    consulta = (
+        select(Produto, Categoria.ativo)
+        .join(Produto.categoria)
+        .where(Produto.id.in_(ids))
+        .order_by(Produto.id)
+        .with_for_update(of=Produto)
+    )
+    return {produto.id: (produto, categoria_ativa) for produto, categoria_ativa in sessao.execute(consulta)}

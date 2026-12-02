@@ -39,3 +39,13 @@ def exige_admin(usuario: UsuarioAtual) -> Usuario:
     if usuario.papel != "admin":
         raise SemPermissao("Apenas administradores podem acessar este recurso.")
     return usuario
+
+
+def exige_cliente(usuario: UsuarioAtual) -> Usuario:
+    """403 para quem não é cliente (ex.: administrador). Só cliente fecha pedido."""
+    if usuario.papel != "cliente":
+        raise SemPermissao("Apenas clientes podem fechar pedidos.")
+    return usuario
+
+
+ClienteAtual = Annotated[Usuario, Depends(exige_cliente)]

@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import { Alert, Box, Button, Chip, IconButton, Snackbar, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Snackbar, Stack, Typography } from '@mui/material'
 import AddShoppingCart from '@mui/icons-material/AddShoppingCart'
 import ArrowBack from '@mui/icons-material/ArrowBack'
-import Add from '@mui/icons-material/Add'
-import Remove from '@mui/icons-material/Remove'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { api } from '../api/cliente'
 import EstadoRequisicao from '../components/EstadoRequisicao'
 import ImagemProduto from '../components/ImagemProduto'
-import { useCarrinho } from '../contexts/CarrinhoContext'
+import SeletorQuantidade from '../components/SeletorQuantidade'
+import { MAXIMO_PRODUTOS, useCarrinho } from '../contexts/CarrinhoContext'
 import { useCarregar } from '../hooks/useCarregar'
 import { formatarPreco } from '../validacao/catalogo'
 
@@ -51,7 +50,7 @@ export default function DetalheProduto() {
 function Conteudo({ produto }) {
   const { itens, adicionar } = useCarrinho()
   const [quantidade, setQuantidade] = useState(1)
-  const [aviso, setAviso] = useState(false)
+  const [aviso, setAviso] = useState(null)
 
   const noCarrinho = itens.find((i) => i.produto.id === produto.id)?.quantidade ?? 0
   const disponivel = Math.max(0, produto.estoque - noCarrinho)
@@ -59,9 +58,9 @@ function Conteudo({ produto }) {
   const esgotado = produto.estoque === 0
 
   function aoAdicionar() {
-    adicionar(produto, escolhida)
+    const coube = adicionar(produto, escolhida)
     setQuantidade(1)
-    setAviso(true)
+    setAviso(coube ? 'Adicionado ao carrinho' : `O carrinho aceita até ${MAXIMO_PRODUTOS} produtos diferentes.`)
   }
 
   return (
@@ -86,14 +85,8 @@ function Conteudo({ produto }) {
         {produto.descricao && <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'break-word' }}>{produto.descricao}</Typography>}
 
         {!esgotado && (
-          <Stack direction="row" spacing={1} alignItems="center" role="group" aria-label="Quantidade">
-            <IconButton aria-label="Diminuir quantidade" disabled={escolhida <= 1 || disponivel === 0}
-              onClick={() => setQuantidade(escolhida - 1)}><Remove /></IconButton>
-            <Typography role="status" aria-label={`Quantidade: ${escolhida}`}
-              sx={{ minWidth: 32, textAlign: 'center', fontWeight: 700 }}>{escolhida}</Typography>
-            <IconButton aria-label="Aumentar quantidade" disabled={escolhida >= disponivel}
-              onClick={() => setQuantidade(escolhida + 1)}><Add /></IconButton>
-          </Stack>
+          <SeletorQuantidade valor={escolhida} maximo={disponivel} aoMudar={setQuantidade}
+            desabilitado={disponivel === 0} />
         )}
 
         <Button variant="contained" size="large" startIcon={<AddShoppingCart />} disabled={disponivel === 0}
@@ -107,7 +100,7 @@ function Conteudo({ produto }) {
           <Typography variant="body2" color="text.secondary">Você já tem {noCarrinho} no carrinho.</Typography>
         )}
       </Stack>
-      <Snackbar open={aviso} autoHideDuration={4000} onClose={() => setAviso(false)} message="Adicionado ao carrinho"
+      <Snackbar open={Boolean(aviso)} autoHideDuration={4000} onClose={() => setAviso(null)} message={aviso}
         action={<Button color="inherit" size="small" component={RouterLink} to="/carrinho">Ver carrinho</Button>} />
     </Stack>
   )

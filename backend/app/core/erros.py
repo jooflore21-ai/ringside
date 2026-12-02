@@ -37,7 +37,16 @@ class Conflito(ErroDominio):
 
 
 class EstoqueInsuficiente(Conflito):
+    """Pedido que não pode ser atendido. `itens` diz, um a um, o que faltou."""
+
     tipo, titulo = "estoque-insuficiente", "Estoque insuficiente"
+
+    def __init__(self, detalhe: str, itens: list[dict] | None = None):
+        super().__init__(detalhe)
+        self.itens = itens or []
+
+    def extras(self) -> dict:
+        return {"itens": self.itens} if self.itens else {}
 
 
 class DadoInvalido(ErroDominio):
@@ -87,6 +96,9 @@ _MENSAGENS = {
     "string_too_long": "Use no máximo {max_length} caracteres.",
     "json_invalid": "O corpo da requisição não é um JSON válido.",
     "model_attributes_type": "Envie um objeto JSON.",
+    "too_short": "Envie pelo menos {min_length} item.",
+    "too_long": "Envie no máximo {max_length} itens.",
+    "list_type": "Envie uma lista.",
     "greater_than": "Deve ser maior que {gt}.",
     "greater_than_equal": "Deve ser maior ou igual a {ge}.",
     "less_than_equal": "Deve ser menor ou igual a {le}.",
