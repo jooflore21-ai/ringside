@@ -1,0 +1,22 @@
+import { IconButton, Stack, Typography } from '@mui/material'
+import ChevronLeft from '@mui/icons-material/ChevronLeft'
+import ChevronRight from '@mui/icons-material/ChevronRight'
+
+// Anterior / próxima, com alvos de 44 px para o dedo. Some quando há uma página só.
+export default function Paginacao({ pagina, total, tamanho, aoMudar }) {
+  const totalPaginas = Math.max(1, Math.ceil(total / tamanho))
+  if (totalPaginas === 1) return null
+
+  return (
+    <Stack component="nav" aria-label="Paginação" direction="row" spacing={1} alignItems="center"
+      justifyContent="center" sx={{ mt: 2 }}>
+      <IconButton aria-label="Página anterior" disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
+        <ChevronLeft />
+      </IconButton>
+      <Typography aria-live="polite">{pagina} de {totalPaginas}</Typography>
+      <IconButton aria-label="Próxima página" disabled={pagina >= totalPaginas} onClick={() => aoMudar(pagina + 1)}>
+        <ChevronRight />
+      </IconButton>
+    </Stack>
+  )
+}

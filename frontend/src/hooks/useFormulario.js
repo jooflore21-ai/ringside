@@ -13,7 +13,10 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
   function mostrarErros(novos) {
     setErros(novos)
     const primeiro = Object.keys(inicial).find((nome) => novos[nome])
-    formulario.current?.elements.namedItem(primeiro)?.focus()
+    const elemento = formulario.current?.elements.namedItem(primeiro)
+    // A lista suspensa do MUI guarda o valor num input escondido; o foco vai para o botão dela.
+    const alvo = elemento?.type === 'hidden' ? elemento.parentElement.querySelector('[role="combobox"]') : elemento
+    alvo?.focus()
   }
 
   async function aoEnviar(evento) {
@@ -53,5 +56,12 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
     fullWidth: true,
   })
 
-  return { formulario, aoEnviar, campo, erroGeral, enviando }
+  // Props prontas para um Switch ou Checkbox.
+  const interruptor = (nome) => ({
+    name: nome,
+    checked: valores[nome],
+    onChange: (evento) => setValores((atuais) => ({ ...atuais, [nome]: evento.target.checked })),
+  })
+
+  return { formulario, aoEnviar, campo, interruptor, erroGeral, enviando }
 }
