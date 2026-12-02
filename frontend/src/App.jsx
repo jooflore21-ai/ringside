@@ -1,7 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RotaProtegida from './components/RotaProtegida'
-import Inicio from './pages/Inicio'
+import Catalogo from './pages/Catalogo'
+import DetalheProduto from './pages/DetalheProduto'
 import EmConstrucao from './pages/EmConstrucao'
 import Login from './pages/Login'
 import Cadastro from './pages/Cadastro'
@@ -15,8 +16,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Inicio />} />
-        <Route path="produtos/:id" element={<EmConstrucao titulo="Detalhe do produto" />} />
+        <Route index element={<Catalogo />} />
+        <Route path="produtos/:id" element={<DetalheProduto />} />
         <Route path="carrinho" element={<EmConstrucao titulo="Carrinho" />} />
         <Route path="login" element={<Login />} />
         <Route path="cadastro" element={<Cadastro />} />
