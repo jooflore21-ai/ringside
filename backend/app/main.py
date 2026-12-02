@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.rotas import rotas_admin, rotas_auth, rotas_categorias, rotas_pedidos, rotas_produtos, rotas_saude, rotas_vitrine
+from app.api.rotas import rotas_admin, rotas_auth, rotas_categorias, rotas_pedidos, rotas_produtos, rotas_saude, rotas_usuarios, rotas_vitrine
 from app.core.config import obter_settings
 from app.core.erros import registrar_handlers
 
@@ -28,4 +28,5 @@ app.include_router(rotas_categorias.router)
 app.include_router(rotas_vitrine.router)
 app.include_router(rotas_produtos.router)
 app.include_router(rotas_pedidos.router)
+app.include_router(rotas_usuarios.router)
 app.include_router(rotas_admin.router)
