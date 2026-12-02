@@ -49,6 +49,19 @@ class EstoqueInsuficiente(Conflito):
         return {"itens": self.itens} if self.itens else {}
 
 
+class TransicaoInvalida(Conflito):
+    """Mudança de status fora do ciclo do pedido. Diz de onde está e para onde pode ir."""
+
+    tipo, titulo = "transicao-invalida", "Transição de status inválida"
+
+    def __init__(self, detalhe: str, status_atual: str, permitidos: list[str]):
+        super().__init__(detalhe)
+        self.status_atual, self.permitidos = status_atual, permitidos
+
+    def extras(self) -> dict:
+        return {"status_atual": self.status_atual, "permitidos": self.permitidos}
+
+
 class DadoInvalido(ErroDominio):
     """Regra que só o serviço consegue conferir (ex.: a categoria existe?), apontando o campo."""
 

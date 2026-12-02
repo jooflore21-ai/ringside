@@ -1,10 +1,12 @@
 """Núcleo exigido pelo PDF: usuario, categoria, produto, pedido, item_pedido."""
 
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -100,6 +102,10 @@ class Pedido(CriadoEmMixin, Base):
         String(30), nullable=False, server_default="aguardando_pagamento"
     )
     valor_total: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    # Quando o cliente pediu o cancelamento; nulo = sem pedido pendente (decide o administrador).
+    cancelamento_solicitado_em: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     usuario: Mapped["Usuario"] = relationship(back_populates="pedidos")
     itens: Mapped[list["ItemPedido"]] = relationship(

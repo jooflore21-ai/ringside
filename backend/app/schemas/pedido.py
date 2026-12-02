@@ -1,7 +1,7 @@
 """DTOs de pedido. Preço, total, status e usuário nunca vêm do cliente: só produto e quantidade."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -88,3 +88,44 @@ class PedidoSaida(BaseModel):
                 for i in pedido.itens
             ],
         )
+
+
+# --- Leitura e gestão (fase 5) ------------------------------------------------
+
+STATUS = Literal["aguardando_pagamento", "pago", "enviado", "entregue", "cancelado"]
+
+
+class ClienteResumo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nome: str
+    email: str
+
+
+class PedidoResumo(BaseModel):
+    """Linha das listas. `cliente` só aparece na lista do administrador."""
+
+    id: int
+    status: STATUS
+    valor_total: PrecoSaida
+    criado_em: datetime
+    cancelamento_solicitado: bool
+    quantidade_itens: int
+    cliente: ClienteResumo | None = None
+
+
+class PedidoDetalhe(PedidoSaida):
+    """Pedido completo. `cliente` e `permitidos` só vão para o administrador."""
+
+    status: STATUS
+    cancelamento_solicitado: bool
+    pode_solicitar_cancelamento: bool
+    cliente: ClienteResumo | None = None
+    permitidos: list[STATUS] | None = None
+
+
+class StatusEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [{"status": "pago"}]})
+
+    status: STATUS

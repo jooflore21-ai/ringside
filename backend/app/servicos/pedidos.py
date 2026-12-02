@@ -1,13 +1,14 @@
 """Fechamento de pedido: tudo ou nada, com preço e total calculados no servidor."""
 
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core.erros import DadoInvalido, EstoqueInsuficiente
+from app.core.erros import Conflito, DadoInvalido, EstoqueInsuficiente, NaoEncontrado, SemPermissao, TransicaoInvalida
 from app.models import Pedido, Usuario
 from app.repositorios import pedidos, produtos
-from app.schemas.pedido import PedidoEntrada
+from app.schemas.pedido import ClienteResumo, PedidoDetalhe, PedidoEntrada, PedidoResumo, PedidoSaida
 from app.schemas.produto import PRECO_MAXIMO
 
 NAO_ATENDIDO = "Alguns itens não puderam ser atendidos. Nenhum pedido foi criado."
@@ -62,3 +63,137 @@ def _fechar(sessao: Session, usuario: Usuario, dados: PedidoEntrada) -> Pedido:
     pedido = pedidos.criar(sessao, usuario_id=usuario.id, valor_total=total, linhas=linhas)
     sessao.commit()
     return pedido
+
+
+# --- Leitura e gestão (fase 5) ------------------------------------------------
+
+NAO_ENCONTRADO = "Pedido não encontrado."
+DE_OUTRA_CONTA = "Este pedido pertence a outra conta."
+SEM_PENDENCIA = "Este pedido não tem solicitação de cancelamento pendente."
+JA_SOLICITADO = "O cancelamento deste pedido já foi solicitado."
+NAO_SE_CANCELA = "Este pedido não pode mais ser cancelado."
+
+# Ciclo do pedido (RN-01). Estados finais: entregue e cancelado.
+TRANSICOES: dict[str, list[str]] = {
+    "aguardando_pagamento": ["pago", "cancelado"],
+    "pago": ["enviado", "cancelado"],
+    "enviado": ["entregue", "cancelado"],
+    "entregue": [],
+    "cancelado": [],
+}
+# Só quem ainda pode virar "cancelado" pode ter o cancelamento solicitado.
+PODEM_SOLICITAR = tuple(s for s, proximos in TRANSICOES.items() if "cancelado" in proximos)
+
+
+def _detalhe(pedido: Pedido, *, admin: bool) -> PedidoDetalhe:
+    base = PedidoSaida.de(pedido).model_dump()
+    return PedidoDetalhe(
+        **base,
+        cancelamento_solicitado=pedido.cancelamento_solicitado_em is not None,
+        pode_solicitar_cancelamento=(
+            pedido.status in PODEM_SOLICITAR and pedido.cancelamento_solicitado_em is None
+        ),
+        cliente=ClienteResumo.model_validate(pedido.usuario) if admin else None,
+        permitidos=TRANSICOES[pedido.status] if admin else None,
+    )
+
+
+def _resumo(pedido: Pedido, unidades: int, *, com_cliente: bool) -> PedidoResumo:
+    return PedidoResumo(
+        id=pedido.id, status=pedido.status, valor_total=pedido.valor_total, criado_em=pedido.criado_em,
+        cancelamento_solicitado=pedido.cancelamento_solicitado_em is not None, quantidade_itens=unidades,
+        cliente=ClienteResumo.model_validate(pedido.usuario) if com_cliente else None,
+    )
+
+
+def listar_meus(sessao: Session, usuario: Usuario, *, pagina: int, tamanho: int):
+    linhas, total = pedidos.listar_pagina(sessao, usuario_id=usuario.id, pagina=pagina, tamanho=tamanho)
+    return [_resumo(p, u, com_cliente=False) for p, u in linhas], total
+
+
+def listar_todos(
+    sessao: Session, *, status: str | None, cancelamento_solicitado: bool | None, pagina: int, tamanho: int,
+):
+    linhas, total = pedidos.listar_pagina(
+        sessao, status=status, cancelamento_solicitado=cancelamento_solicitado, pagina=pagina, tamanho=tamanho,
+    )
+    return [_resumo(p, u, com_cliente=True) for p, u in linhas], total
+
+
+def _do_usuario(pedido: Pedido | None, usuario: Usuario) -> Pedido:
+    """404 se não existe; 403 se existe e é de outra conta (o administrador vê todos)."""
+    if pedido is None:
+        raise NaoEncontrado(NAO_ENCONTRADO)
+    if usuario.papel != "admin" and pedido.usuario_id != usuario.id:
+        raise SemPermissao(DE_OUTRA_CONTA)
+    return pedido
+
+
+def obter(sessao: Session, usuario: Usuario, pedido_id: int) -> PedidoDetalhe:
+    pedido = _do_usuario(pedidos.buscar_por_id(sessao, pedido_id), usuario)
+    return _detalhe(pedido, admin=usuario.papel == "admin")
+
+
+def _confirmar(sessao: Session, pedido_id: int, *, admin: bool) -> PedidoDetalhe:
+    """Relê o pedido já gravado (com itens e cliente) e monta a resposta."""
+    sessao.expire_all()
+    return _detalhe(pedidos.buscar_por_id(sessao, pedido_id), admin=admin)
+
+
+def mudar_status(sessao: Session, pedido_id: int, novo: str) -> PedidoDetalhe:
+    try:
+        # A trava vem antes da conferência: o segundo administrador espera e vê o estado novo.
+        pedido = pedidos.travar(sessao, pedido_id)
+        if pedido is None:
+            raise NaoEncontrado(NAO_ENCONTRADO)
+        permitidos = TRANSICOES[pedido.status]
+        if novo not in permitidos:
+            raise TransicaoInvalida(
+                f"Não é possível passar de «{pedido.status}» para «{novo}».", pedido.status, permitidos,
+            )
+        if novo == "cancelado":
+            _devolver_estoque(sessao, pedido)
+        pedido.status = novo
+        pedido.cancelamento_solicitado_em = None
+        sessao.commit()
+    except BaseException:
+        sessao.rollback()
+        raise
+    return _confirmar(sessao, pedido_id, admin=True)
+
+
+def _devolver_estoque(sessao: Session, pedido: Pedido) -> None:
+    """Soma de volta a quantidade de cada item; produto desativado também recebe."""
+    quantidades = {i.produto_id: i.quantidade for i in pedido.itens}
+    for produto_id, produto in pedidos.travar_produtos(sessao, sorted(quantidades)).items():
+        produto.estoque += quantidades[produto_id]
+
+
+def solicitar_cancelamento(sessao: Session, usuario: Usuario, pedido_id: int) -> PedidoDetalhe:
+    try:
+        pedido = _do_usuario(pedidos.travar(sessao, pedido_id), usuario)
+        if pedido.cancelamento_solicitado_em is not None:
+            raise Conflito(JA_SOLICITADO)
+        if pedido.status not in PODEM_SOLICITAR:
+            raise Conflito(NAO_SE_CANCELA)
+        pedido.cancelamento_solicitado_em = datetime.now(timezone.utc)
+        sessao.commit()
+    except BaseException:
+        sessao.rollback()
+        raise
+    return _confirmar(sessao, pedido_id, admin=False)
+
+
+def recusar_cancelamento(sessao: Session, pedido_id: int) -> PedidoDetalhe:
+    try:
+        pedido = pedidos.travar(sessao, pedido_id)
+        if pedido is None:
+            raise NaoEncontrado(NAO_ENCONTRADO)
+        if pedido.cancelamento_solicitado_em is None:
+            raise Conflito(SEM_PENDENCIA)
+        pedido.cancelamento_solicitado_em = None
+        sessao.commit()
+    except BaseException:
+        sessao.rollback()
+        raise
+    return _confirmar(sessao, pedido_id, admin=True)
