@@ -8,17 +8,21 @@ export function useCarregar(buscar, dependencias = []) {
   const [dados, setDados] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(null)
+  const [statusErro, setStatusErro] = useState(null) // ex.: 404, para telas que tratam "não encontrado"
   const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
     const controle = new AbortController()
     setCarregando(true)
     setErro(null)
+    setStatusErro(null)
     buscar(controle.signal)
       .then(setDados)
       .catch((e) => {
         // Resposta de uma busca já substituída (ex.: troca rápida de página) é ignorada.
-        if (!controle.signal.aborted) setErro(mensagemDeErro(e))
+        if (controle.signal.aborted) return
+        setErro(mensagemDeErro(e))
+        setStatusErro(e.response?.status ?? null)
       })
       .finally(() => {
         if (!controle.signal.aborted) setCarregando(false)
@@ -28,5 +32,5 @@ export function useCarregar(buscar, dependencias = []) {
   }, [...dependencias, tentativa])
 
   const recarregar = useCallback(() => setTentativa((n) => n + 1), [])
-  return { dados, carregando, erro, recarregar }
+  return { dados, carregando, erro, statusErro, recarregar }
 }
