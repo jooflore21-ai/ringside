@@ -5,16 +5,11 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
+from app.schemas.comum import sem_caractere_nulo
+
 SENHA_MINIMO = 8
 # O bcrypt só considera os primeiros 72 bytes: o que passar disso seria ignorado.
 SENHA_MAXIMO = 72
-
-
-def _sem_caractere_nulo(valor: str) -> str:
-    # O PostgreSQL não aceita o caractere nulo em texto; sem isto viraria erro 500.
-    if "\x00" in valor:
-        raise ValueError("Há um caractere não permitido.")
-    return valor
 
 
 def _cabe_no_bcrypt(senha: str) -> str:
@@ -27,7 +22,7 @@ def _cabe_no_bcrypt(senha: str) -> str:
 Nome = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=2, max_length=120),
-    AfterValidator(_sem_caractere_nulo),
+    AfterValidator(sem_caractere_nulo),
 ]
 # Minúsculas para "Ana@x.com" e "ana@x.com" serem a mesma conta.
 EmailNovo = Annotated[EmailStr, AfterValidator(str.lower)]
@@ -36,7 +31,7 @@ EmailNovo = Annotated[EmailStr, AfterValidator(str.lower)]
 EmailLogin = Annotated[
     str,
     StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=254),
-    AfterValidator(_sem_caractere_nulo),
+    AfterValidator(sem_caractere_nulo),
 ]
 
 
@@ -55,7 +50,7 @@ class RegistroEntrada(BaseModel):
         str,
         Field(min_length=SENHA_MINIMO, max_length=SENHA_MAXIMO),
         AfterValidator(_cabe_no_bcrypt),
-        AfterValidator(_sem_caractere_nulo),
+        AfterValidator(sem_caractere_nulo),
     ]
 
 
@@ -71,7 +66,7 @@ class LoginEntrada(BaseModel):
         str,
         Field(min_length=1, max_length=SENHA_MAXIMO),
         AfterValidator(_cabe_no_bcrypt),
-        AfterValidator(_sem_caractere_nulo),
+        AfterValidator(sem_caractere_nulo),
     ]
 
 

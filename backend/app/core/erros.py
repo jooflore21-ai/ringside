@@ -23,6 +23,10 @@ class ErroDominio(Exception):
         super().__init__(detalhe)
         self.detalhe = detalhe
 
+    def extras(self) -> dict:
+        """Campos a mais do Problem Details (ex.: `erros` nas validações)."""
+        return {}
+
 
 class NaoEncontrado(ErroDominio):
     status, tipo, titulo = 404, "nao-encontrado", "Recurso não encontrado"
@@ -34,6 +38,19 @@ class Conflito(ErroDominio):
 
 class EstoqueInsuficiente(Conflito):
     tipo, titulo = "estoque-insuficiente", "Estoque insuficiente"
+
+
+class DadoInvalido(ErroDominio):
+    """Regra que só o serviço consegue conferir (ex.: a categoria existe?), apontando o campo."""
+
+    status, tipo, titulo = 422, "validacao", "Dados inválidos"
+
+    def __init__(self, campo: str, mensagem: str):
+        super().__init__("Um ou mais campos não passaram na validação.")
+        self.campo, self.mensagem = campo, mensagem
+
+    def extras(self) -> dict:
+        return {"erros": [{"campo": self.campo, "mensagem": self.mensagem}]}
 
 
 class NaoAutenticado(ErroDominio):
@@ -70,6 +87,20 @@ _MENSAGENS = {
     "string_too_long": "Use no máximo {max_length} caracteres.",
     "json_invalid": "O corpo da requisição não é um JSON válido.",
     "model_attributes_type": "Envie um objeto JSON.",
+    "greater_than": "Deve ser maior que {gt}.",
+    "greater_than_equal": "Deve ser maior ou igual a {ge}.",
+    "less_than_equal": "Deve ser menor ou igual a {le}.",
+    "int_type": "Informe um número inteiro.",
+    "int_parsing": "Informe um número inteiro.",
+    "int_from_float": "Informe um número inteiro.",
+    "decimal_type": "Informe um número.",
+    "decimal_parsing": "Informe um número válido.",
+    "decimal_max_places": "Use no máximo {decimal_places} casas decimais.",
+    "decimal_max_digits": "Número grande demais.",
+    "decimal_whole_digits": "Número grande demais.",
+    "finite_number": "Informe um número válido.",
+    "bool_type": "Deve ser verdadeiro ou falso.",
+    "bool_parsing": "Deve ser verdadeiro ou falso.",
 }
 
 
@@ -93,7 +124,7 @@ def _problema(request: Request, status: int, tipo: str, titulo: str, detalhe, **
 def registrar_handlers(app: FastAPI) -> None:
     @app.exception_handler(ErroDominio)
     async def _dominio(request: Request, exc: ErroDominio):
-        return _problema(request, exc.status, exc.tipo, exc.titulo, exc.detalhe)
+        return _problema(request, exc.status, exc.tipo, exc.titulo, exc.detalhe, **exc.extras())
 
     @app.exception_handler(StarletteHTTPException)
     async def _http(request: Request, exc: StarletteHTTPException):
