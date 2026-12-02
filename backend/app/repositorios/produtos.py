@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.models import Categoria, Produto
 
@@ -38,3 +38,58 @@ def criar(
     sessao.add(produto)
     sessao.flush()  # gera id e criado_em
     return produto
+
+
+# --- Vitrine (pública) -------------------------------------------------------
+
+_COM_ACENTO = "áàâãäÁÀÂÃÄéèêëÉÈÊËíìîïÍÌÎÏóòôõöÓÒÔÕÖúùûüÚÙÛÜçÇñÑ"
+_SEM_ACENTO = "aaaaaaaaaaeeeeeeeeiiiiiiiioooooooooouuuuuuuuccnn"
+assert len(_COM_ACENTO) == len(_SEM_ACENTO)
+_TABELA = str.maketrans(_COM_ACENTO, _SEM_ACENTO)
+
+
+def normalizar(texto: str) -> str:
+    """Minúsculas e sem acento: 'Gaúcho' vira 'gaucho'. Mesma regra aplicada ao nome no SQL."""
+    return texto.translate(_TABELA).lower()
+
+
+def _curinga_literal(texto: str) -> str:
+    # %, _ e \ digitados pela pessoa valem como texto, nunca como curinga do LIKE.
+    return texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _visiveis():
+    """Produto ativo, de categoria ativa. O JOIN já traz a categoria, sem uma consulta por produto."""
+    return (Produto.ativo.is_(True), Categoria.ativo.is_(True))
+
+
+def listar_vitrine(
+    sessao: Session, *, busca: str | None, categoria_id: int | None, pagina: int, tamanho: int,
+) -> tuple[list[Produto], int]:
+    filtros = list(_visiveis())
+    if busca:
+        nome = func.lower(func.translate(Produto.nome, _COM_ACENTO, _SEM_ACENTO))
+        filtros.append(nome.like(f"%{_curinga_literal(normalizar(busca))}%", escape="\\"))
+    if categoria_id is not None:
+        filtros.append(Produto.categoria_id == categoria_id)
+
+    total = sessao.scalar(select(func.count()).select_from(Produto).join(Produto.categoria).where(*filtros))
+    consulta = (
+        select(Produto)
+        .join(Produto.categoria)
+        .options(contains_eager(Produto.categoria))
+        .where(*filtros)
+        .order_by(func.lower(Produto.nome), Produto.id)
+        .offset((pagina - 1) * tamanho)
+        .limit(tamanho)
+    )
+    return list(sessao.scalars(consulta)), total
+
+
+def buscar_visivel(sessao: Session, produto_id: int) -> Produto | None:
+    return sessao.scalar(
+        select(Produto)
+        .join(Produto.categoria)
+        .options(contains_eager(Produto.categoria))
+        .where(Produto.id == produto_id, *_visiveis())
+    )

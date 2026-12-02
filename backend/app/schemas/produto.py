@@ -111,3 +111,32 @@ class ProdutoSaida(BaseModel):
     ativo: bool
     criado_em: datetime
     categoria: CategoriaResumo
+
+
+class ProdutoPublico(BaseModel):
+    """O produto como a vitrine mostra: sem `ativo` nem `criado_em`."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 7,
+                    "nome": "Camiseta Corvo Negro",
+                    "descricao": "Algodão, estampa frontal.",
+                    "preco": "79.90",
+                    "estoque": 15,
+                    "imagem_url": None,
+                    "categoria": {"id": 2, "nome": "Camisetas"},
+                }
+            ]
+        },
+    )
+
+    id: int
+    nome: str
+    descricao: str | None
+    preco: PrecoSaida
+    estoque: int
+    imagem_url: str | None
+    categoria: CategoriaResumo
