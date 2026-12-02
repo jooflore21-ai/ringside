@@ -11,18 +11,22 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
   const [verificando, setVerificando] = useState(() => Boolean(localStorage.getItem('token')))
   const [erroSessao, setErroSessao] = useState(null)
+  // Verdadeiro quando a API recusou o token em uso; a rota protegida repassa o aviso ao login.
+  const [sessaoExpirada, setSessaoExpirada] = useState(false)
   const navigate = useNavigate()
 
   const sair = useCallback(() => {
     localStorage.removeItem('token')
     setUsuario(null)
     setErroSessao(null)
+    setSessaoExpirada(false)
   }, [])
 
   // Precisa vir antes da verificação abaixo, para o primeiro 401 já ser tratado.
   useEffect(() => {
     definirAoSessaoExpirar(() => {
       sair()
+      setSessaoExpirada(true)
       const { pathname, search } = window.location
       if (pathname !== '/login') {
         navigate('/login', { replace: true, state: { de: pathname + search, sessaoExpirada: true } })
@@ -55,6 +59,7 @@ export function AuthProvider({ children }) {
     const { data } = await api.post('/auth/login', { email, senha })
     localStorage.setItem('token', data.access_token)
     setErroSessao(null)
+    setSessaoExpirada(false)
     setUsuario(data.usuario)
   }, [])
 
@@ -64,10 +69,11 @@ export function AuthProvider({ children }) {
     ehAdmin: usuario?.papel === 'admin',
     verificando,
     erroSessao,
+    sessaoExpirada,
     verificar,
     entrar,
     sair,
-  }), [usuario, verificando, erroSessao, verificar, entrar, sair])
+  }), [usuario, verificando, erroSessao, sessaoExpirada, verificar, entrar, sair])
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }
