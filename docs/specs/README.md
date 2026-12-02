@@ -45,3 +45,4 @@ O OpenAPI (`/docs`) continua sendo gerado pelo código (*code-first*, com FastAP
 | --- | --- | --- |
 | [001-autenticacao](001-autenticacao/spec.md) | Cadastro, login e perfis | RF01, RF02 |
 | [002-admin-catalogo](002-admin-catalogo/spec.md) | Administração de categorias e produtos | RF03, RF04 |
+| [003-vitrine](003-vitrine/spec.md) | Catálogo público e detalhe do produto | RF05, RF06 |
