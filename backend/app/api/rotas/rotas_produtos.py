@@ -49,7 +49,7 @@ def criar(dados: ProdutoEntrada, sessao: SessaoBanco) -> Produto:
     "/{produto_id}",
     response_model=ProdutoSaida,
     summary="Edita, desativa ou reativa um produto (administrador)",
-    description="Substitui os campos do formulário. Os vínculos com evento, lutador, facção e cinturão são preservados.",
+    description="Substitui os campos do formulário. Vínculos (evento, lutador, facção, cinturão) não enviados são preservados.",
     responses={**SOMENTE_ADMIN, 404: NAO_ENCONTRADO, 409: CATEGORIA_INATIVA, 422: INVALIDO},
 )
 def atualizar(produto_id: IdNaUrl, dados: ProdutoEntrada, sessao: SessaoBanco) -> Produto:

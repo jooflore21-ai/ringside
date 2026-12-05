@@ -97,7 +97,8 @@ def executar() -> None:
         luta2 = Luta(evento=noite, ordem=2, tipo="simples", cinturao=principal)
         luta2.participantes = [Participante(lutador=skinner), Participante(lutador=corvo)]
         luta3 = Luta(evento=guerra, ordem=1, tipo="duplas", cinturao=duplas)
-        luta3.participantes = [Participante(lutador=l) for l in (aco, peao, corvo, caos)]
+        luta3.participantes = [Participante(lutador=l, time=1) for l in (aco, peao)]
+        luta3.participantes += [Participante(lutador=l, time=2) for l in (corvo, caos)]
         luta4 = Luta(evento=guerra, ordem=2, tipo="triple_threat")
         luta4.participantes = [Participante(lutador=l) for l in (skinner, aco, caos)]
         sessao.add_all([luta1, luta2, luta3, luta4])

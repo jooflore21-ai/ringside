@@ -3,13 +3,21 @@
 from sqlalchemy.orm import Session
 
 from app.core.erros import Conflito, DadoInvalido, NaoEncontrado
-from app.models import Categoria, Produto
+from app.models import Categoria, Cinturao, Evento, Faccao, Lutador, Produto
 from app.repositorios import categorias, produtos
 from app.schemas.produto import ProdutoEntrada
 
 NAO_ENCONTRADO = "Produto não encontrado."
 CATEGORIA_INEXISTENTE = "Categoria não encontrada."
 CATEGORIA_INATIVA = "A categoria está inativa. Reative-a ou escolha outra."
+
+# Campo do vínculo -> (o que ele aponta, mensagem quando não existe).
+VINCULOS = {
+    "evento_id": (Evento, "Evento não encontrado."),
+    "lutador_id": (Lutador, "Lutador não encontrado."),
+    "faccao_id": (Faccao, "Facção não encontrada."),
+    "cinturao_id": (Cinturao, "Cinturão não encontrado."),
+}
 
 
 def listar(sessao: Session, *, pagina: int, tamanho: int) -> tuple[list[Produto], int]:
@@ -32,12 +40,28 @@ def _categoria(sessao: Session, categoria_id: int, *, exigir_ativa: bool) -> Cat
     return categoria
 
 
+def _vinculos(sessao: Session, dados: ProdutoEntrada) -> dict:
+    """Só os vínculos enviados no corpo; cada um precisa apontar para um registro existente (RN-12)."""
+    enviados = {}
+    for campo, (modelo, mensagem) in VINCULOS.items():
+        if campo not in dados.model_fields_set:
+            continue
+        valor = getattr(dados, campo)
+        if valor is not None and sessao.get(modelo, valor) is None:
+            raise DadoInvalido(campo, mensagem)
+        enviados[campo] = valor
+    return enviados
+
+
 def criar(sessao: Session, dados: ProdutoEntrada) -> Produto:
     categoria = _categoria(sessao, dados.categoria_id, exigir_ativa=True)  # RN-06
+    vinculos = _vinculos(sessao, dados)
     produto = produtos.criar(
         sessao, nome=dados.nome, descricao=dados.descricao, preco=dados.preco, estoque=dados.estoque,
         imagem_url=dados.imagem_url, ativo=dados.ativo, categoria=categoria,
     )
+    for campo, valor in vinculos.items():
+        setattr(produto, campo, valor)
     sessao.commit()
     return produto
 
@@ -47,7 +71,9 @@ def atualizar(sessao: Session, produto_id: int, dados: ProdutoEntrada) -> Produt
     # RN-06 e RN-10: ao mudar de categoria ou ao ficar ativo, a categoria precisa estar ativa.
     exigir_ativa = dados.ativo or dados.categoria_id != produto.categoria_id
     categoria = _categoria(sessao, dados.categoria_id, exigir_ativa=exigir_ativa)
-    # Só os campos do formulário: evento, lutador, facção e cinturão não são tocados (RN-08).
+    # Vínculo não enviado fica como está; enviado como nulo, é removido.
+    for campo, valor in _vinculos(sessao, dados).items():
+        setattr(produto, campo, valor)
     produto.nome = dados.nome
     produto.descricao = dados.descricao
     produto.preco = dados.preco

@@ -55,11 +55,6 @@ class Produto(CriadoEmMixin, Base):
     __table_args__ = (
         CheckConstraint("preco > 0", name="ck_produto_preco_positivo"),
         CheckConstraint("estoque >= 0", name="ck_produto_estoque_nao_negativo"),
-        # Um produto se liga a no máximo um: evento (ingresso), lutador, facção ou cinturão (réplica).
-        CheckConstraint(
-            "num_nonnulls(evento_id, lutador_id, faccao_id, cinturao_id) <= 1",
-            name="ck_produto_um_vinculo",
-        ),
         Index("ix_produto_nome", "nome"),
         Index("ix_produto_categoria_id", "categoria_id"),
     )
@@ -74,6 +69,7 @@ class Produto(CriadoEmMixin, Base):
     categoria_id: Mapped[int] = mapped_column(
         ForeignKey("categoria.id", ondelete="RESTRICT"), nullable=False
     )
+    # Vínculos com o tema, todos opcionais e combináveis (ex.: caneca de um lutador em um show).
     evento_id: Mapped[int | None] = mapped_column(ForeignKey("evento.id", ondelete="RESTRICT"))
     lutador_id: Mapped[int | None] = mapped_column(ForeignKey("lutador.id", ondelete="RESTRICT"))
     faccao_id: Mapped[int | None] = mapped_column(ForeignKey("faccao.id", ondelete="RESTRICT"))
