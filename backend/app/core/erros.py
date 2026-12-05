@@ -126,13 +126,21 @@ _MENSAGENS = {
     "finite_number": "Informe um número válido.",
     "bool_type": "Deve ser verdadeiro ou falso.",
     "bool_parsing": "Deve ser verdadeiro ou falso.",
+    "literal_error": "Valor inválido. Use {expected}.",
+    "timezone_aware": "Informe a data com o fuso horário (ex.: -03:00).",
+    "datetime_type": "Informe uma data e hora válidas.",
+    "datetime_parsing": "Informe uma data e hora válidas.",
+    "datetime_from_date_parsing": "Informe uma data e hora válidas.",
 }
 
 
 def _mensagem(erro: dict) -> str:
     modelo = _MENSAGENS.get(erro["type"])
     if modelo:
-        return modelo.format(**erro.get("ctx", {}))
+        contexto = dict(erro.get("ctx", {}))
+        if "expected" in contexto:
+            contexto["expected"] = contexto["expected"].replace(" or ", " ou ")
+        return modelo.format(**contexto)
     texto = erro["msg"]
     if texto.startswith("value is not a valid email address"):
         return "Informe um e-mail válido."

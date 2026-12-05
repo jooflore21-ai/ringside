@@ -27,7 +27,7 @@ _422 = invalido("/lutadores", "faccao_id", lutadores.FACCAO_INATIVA)
     "",
     response_model=Pagina[LutadorResumo],
     summary="Elenco: lutadores ativos, com busca, filtros e paginação",
-    responses={422: invalido("/lutadores", "alinhamento", "Input should be 'face' or 'heel'")},
+    responses={422: invalido("/lutadores", "alinhamento", "Valor inválido. Use 'face' ou 'heel'.")},
 )
 def listar(
     sessao: SessaoBanco, busca: Busca = None, alinhamento: Alinhamento | None = None,

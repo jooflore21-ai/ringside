@@ -17,7 +17,7 @@ TAMANHO_PUBLICO = 12
 
 _404 = nao_encontrado(cinturoes.NAO_ENCONTRADO, "/cinturoes/999")
 _409 = conflito(cinturoes.NOME_JA_CADASTRADO, "/cinturoes")
-_422 = invalido("/cinturoes", "divisao", "Input should be 'simples' or 'duplas'")
+_422 = invalido("/cinturoes", "divisao", "Valor inválido. Use 'simples' ou 'duplas'.")
 
 
 @router.get(
@@ -127,7 +127,7 @@ def coroar_interino(cinturao_id: IdNaUrl, dados: CoroacaoEntrada, sessao: Sessao
     responses={
         **SOMENTE_ADMIN, 404: _404,
         409: conflito(cinturoes.SEM_INTERINO, "/cinturoes/1/unificar"),
-        422: invalido("/cinturoes/1/unificar", "vencedor", "Input should be 'campeao' or 'interino'"),
+        422: invalido("/cinturoes/1/unificar", "vencedor", "Valor inválido. Use 'campeao' ou 'interino'."),
     },
 )
 def unificar(cinturao_id: IdNaUrl, dados: UnificacaoEntrada, sessao: SessaoBanco) -> CinturaoDetalhe:
