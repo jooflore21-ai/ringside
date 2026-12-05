@@ -3,8 +3,9 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
+from app.repositorios.produtos import contem
 from app.models import Cinturao, Evento, Faccao, Luta, Lutador, Participante, Pedido, Produto, Reinado, ReinadoLutador
 
 INICIO = datetime(2026, 1, 10, 23, tzinfo=timezone.utc)
@@ -124,3 +125,15 @@ def test_ca30_administrador_nao_ve_solicitar_cancelamento(
 
     assert visto_admin["pode_solicitar_cancelamento"] is False
     assert visto_dono["pode_solicitar_cancelamento"] is True
+
+
+def test_ca16_busca_por_nome_usa_o_indice(sessao):
+    consulta = select(Produto.id).where(contem(Produto.nome, "camiseta"))
+    compilada = consulta.compile(dialect=sessao.connection().dialect)
+    # A tabela do teste é minúscula: sem isto o PostgreSQL prefere ler tudo.
+    sessao.execute(text("SET LOCAL enable_seqscan = off"))
+    linhas = sessao.connection().exec_driver_sql(f"EXPLAIN {compilada}", compilada.params)
+    plano = "\n".join(linha for (linha,) in linhas)
+    sessao.rollback()
+
+    assert "ix_produto_nome_busca" in plano

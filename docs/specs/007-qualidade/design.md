@@ -31,7 +31,7 @@ Tudo em `tema.js`, sem mexer tela por tela.
 | Item | Mudança | CA |
 | --- | --- | --- |
 | Pular para o conteúdo | Link no `Layout.jsx`, visível ao receber foco, apontando para o `main` | CA-08 |
-| Título por página | Hook `useTitulo` usado nas telas ("Eventos — Ringside") | CA-08 |
+| Título por página | O `Layout` copia o `h1` da tela para o título da aba ("Eventos — Ringside"), em um hook só | CA-08 |
 | Troca de página | O `Layout` leva o foco ao `main` quando o caminho muda; mudança só de filtro ou página da lista não mexe no foco; formulário com foco próprio tem prioridade | CA-19 |
 | Botão no limite | Quantidade e paginação usam `aria-disabled` e ignoram o clique, sem sair da ordem do teclado | CA-20 |
 | Remover | No carrinho, o foco vai ao próximo item (ou ao título) e uma região `status` anuncia o que saiu; no card, o foco vai ao botão "Adicionar luta" | CA-20 |
@@ -63,7 +63,7 @@ Os documentos das fases 5 e 6 ganham uma nota apontando para a regra que mudou a
 
 | Item | Mudança |
 | --- | --- |
-| Índice da busca | `0007_indice_busca` com a extensão `pg_trgm` e índice GIN em `produto.nome` |
+| Índice da busca | `0007_indice_busca` com a extensão `pg_trgm` e índice GIN sobre o nome sem acento e em minúsculas, a mesma expressão da consulta |
 | Ajustes visuais 1 a 4 | Tema (autofill), espaçamento do diálogo, posição do aviso e foco do diálogo de categoria |
 
 O que as verificações encontrarem entra em `tarefas.md` antes de ser corrigido; mudança de comportamento volta para a spec.
