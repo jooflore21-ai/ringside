@@ -57,6 +57,7 @@ export default function AdminProdutos() {
         descricao: produto.descricao,
         preco: paraPrecoApi(produto.preco),
         estoque: produto.estoque,
+        estoque_lido: produto.estoque,
         categoria_id: produto.categoria.id,
         imagem_url: produto.imagem_url,
         ativo: true,
@@ -65,6 +66,7 @@ export default function AdminProdutos() {
       recarregar()
     } catch (e) {
       setErroAcao(mensagemDeErro(e))
+      if (e.response?.status === 409) recarregar()
     }
   }
 
@@ -88,7 +90,7 @@ export default function AdminProdutos() {
           Novo produto</Button>} />
       {erroAcao && <Alert severity="error" role="alert" onClose={() => setErroAcao(null)} sx={{ mb: 2 }}>{erroAcao}</Alert>}
 
-      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && itens.length === 0}
+      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && dados.total === 0}
         mensagemVazio="Nenhum produto ainda. Cadastre o primeiro.">
         {/* Celular: um cartão por produto. */}
         <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', p: 0, m: 0, display: { xs: 'flex', md: 'none' } }}>

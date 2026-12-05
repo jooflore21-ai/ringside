@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { IconButton, Stack, Typography } from '@mui/material'
 import ChevronLeft from '@mui/icons-material/ChevronLeft'
 import ChevronRight from '@mui/icons-material/ChevronRight'
@@ -5,6 +6,11 @@ import ChevronRight from '@mui/icons-material/ChevronRight'
 // Anterior / próxima, com alvos de 44 px para o dedo. Some quando há uma página só.
 export default function Paginacao({ pagina, total, tamanho, aoMudar }) {
   const totalPaginas = Math.max(1, Math.ceil(total / tamanho))
+  // Página além do fim (endereço antigo ou itens que saíram do filtro): vai para a última que existe.
+  const alemDoFim = total > 0 && pagina > totalPaginas
+  useEffect(() => {
+    if (alemDoFim) aoMudar(totalPaginas)
+  }, [alemDoFim, totalPaginas]) // eslint-disable-line react-hooks/exhaustive-deps
   if (totalPaginas === 1) return null
 
   return (

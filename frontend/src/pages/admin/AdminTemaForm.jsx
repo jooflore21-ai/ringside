@@ -4,9 +4,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api/cliente'
 import { listarTudo } from '../../api/listarTudo'
 import CabecalhoAdmin from '../../components/CabecalhoAdmin'
+import DialogoConfirmacao from '../../components/DialogoConfirmacao'
 import EstadoRequisicao from '../../components/EstadoRequisicao'
 import { useCarregar } from '../../hooks/useCarregar'
 import { useFormulario } from '../../hooks/useFormulario'
+import { useSaidaProtegida } from '../../hooks/useSaidaProtegida'
 import EditorCard from './EditorCard'
 import PainelCampeao from './PainelCampeao'
 import { TEMA } from './temaConfig'
@@ -30,14 +32,18 @@ export default function AdminTemaForm({ recurso }) {
   }, [recurso, id])
   const prontos = dados && !carregando && dados.recurso === recurso && dados.id === id
 
-  const voltar = () => navigate(`/admin/${recurso}`)
+  const [cardAlterado, setCardAlterado] = useState(false)
+  const { sair, saida, desistir, confirmar } = useSaidaProtegida(cardAlterado)
+
+  const voltar = () => sair(() => navigate(`/admin/${recurso}`))
 
   function salvou(registro) {
     // Evento e cinturão novos seguem para a edição, onde estão o card e o campeão.
     if (!id && (recurso === 'eventos' || recurso === 'cinturoes')) {
       navigate(`/admin/${recurso}/${registro.id}`, { replace: true, state: { aviso: config.salvo } })
     } else {
-      navigate(`/admin/${recurso}`, { state: { aviso: config.salvo } })
+      if (cardAlterado) setAviso(config.salvo) // fica na tela se a pessoa não quiser descartar o card
+      sair(() => navigate(`/admin/${recurso}`, { state: { aviso: config.salvo } }))
     }
   }
 
@@ -54,11 +60,18 @@ export default function AdminTemaForm({ recurso }) {
             {recurso === 'cinturoes' && dados.registro && (
               <PainelCampeao key={id} cinturao={dados.registro} />
             )}
-            {recurso === 'eventos' && dados.registro && <EditorCard key={id} evento={dados.registro} />}
+            {recurso === 'eventos' && dados.registro && (
+              <EditorCard key={id} evento={dados.registro} aoAlterar={setCardAlterado} />
+            )}
           </Stack>
         )}
       </EstadoRequisicao>
       {erro && <Button sx={{ mt: 2 }} variant="contained" onClick={recarregar}>Tentar de novo</Button>}
+      {saida && (
+        <DialogoConfirmacao titulo="Descartar as mudanças no card?"
+          texto="O card de lutas tem mudanças que ainda não foram salvas. Para mantê-las, cancele e use “Salvar card”."
+          rotuloConfirmar="Descartar" aoConfirmar={confirmar} aoCancelar={desistir} />
+      )}
       <Snackbar open={Boolean(aviso)} autoHideDuration={4000} onClose={() => setAviso(null)} message={aviso} />
     </>
   )

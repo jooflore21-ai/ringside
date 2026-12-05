@@ -49,7 +49,7 @@ export default function AdminPedidos() {
           label="Só com cancelamento solicitado" />
       </Stack>
 
-      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && itens.length === 0}
+      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && dados.total === 0}
         mensagemVazio="Nenhum pedido encontrado.">
         <Stack component="ul" spacing={1.5} sx={{ p: 0, m: 0 }} aria-label="Pedidos">
           {itens.map((p) => <CartaoPedido key={p.id} pedido={p} para={`/admin/pedidos/${p.id}`} />)}

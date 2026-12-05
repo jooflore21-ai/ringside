@@ -48,6 +48,9 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
     setErroGeral(null)
   }
 
+  // Troca um valor por código (ex.: o estoque que mudou no servidor).
+  const definir = (nome, valor) => setValores((atuais) => ({ ...atuais, [nome]: valor }))
+
   // Props prontas para um TextField.
   const campo = (nome) => ({
     id: nome,
@@ -70,5 +73,5 @@ export function useFormulario({ inicial, validar, enviar, campoDoConflito }) {
     onChange: (evento) => setValores((atuais) => ({ ...atuais, [nome]: evento.target.checked })),
   })
 
-  return { formulario, aoEnviar, campo, interruptor, limpar, erroGeral, enviando }
+  return { formulario, aoEnviar, campo, interruptor, definir, limpar, erroGeral, enviando }
 }

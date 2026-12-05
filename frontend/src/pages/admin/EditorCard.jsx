@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, IconButton, MenuItem, Paper, Snackbar, Stack, TextField, Typography } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
@@ -29,7 +29,7 @@ function problemaDa(luta) {
 }
 
 // O card inteiro é editado aqui e gravado de uma vez: a ordem da tela é a ordem das lutas.
-export default function EditorCard({ evento }) {
+export default function EditorCard({ evento, aoAlterar }) {
   const opcoes = useCarregar(async (signal) => {
     const [lutadores, cinturoes] = await Promise.all([
       listarTudo('/lutadores', signal), listarTudo('/cinturoes', signal),
@@ -47,6 +47,7 @@ export default function EditorCard({ evento }) {
   const [alterado, setAlterado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  useEffect(() => { aoAlterar?.(alterado) }, [alterado, aoAlterar])
 
   function mudar(novas, chave) {
     setLutas(novas)

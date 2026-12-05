@@ -23,9 +23,11 @@ export function paraCampoDataHora(iso) {
   return new Date(iso).toLocaleString('sv-SE', { timeZone: FUSO }).slice(0, 16).replace(' ', 'T')
 }
 
-// O valor do campo é horário de Brasília (UTC-3, sem horário de verão desde 2019).
+// O valor do campo é horário de Brasília. Até 2019 havia horário de verão (-02:00): vale o
+// deslocamento que, naquela data, devolve exatamente o horário digitado.
 export function deCampoDataHora(valor) {
-  return `${valor}:00-03:00`
+  const opcoes = ['-03:00', '-02:00'].map((fuso) => `${valor}:00${fuso}`)
+  return opcoes.find((iso) => paraCampoDataHora(iso) === valor) ?? opcoes[0]
 }
 
 export function periodo({ inicio, fim }) {

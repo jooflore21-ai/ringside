@@ -61,7 +61,7 @@ export default function AdminTemaLista({ recurso }) {
           {config.novo}</Button>} />
       {erroAcao && <Alert severity="error" role="alert" onClose={() => setErroAcao(null)} sx={{ mb: 2 }}>{erroAcao}</Alert>}
 
-      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && itens.length === 0}
+      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && dados.total === 0}
         mensagemVazio="Nada cadastrado ainda.">
         <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
           {itens.map((item) => (

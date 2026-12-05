@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Alert, Button, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { api } from '../../api/cliente'
 import { useFormulario } from '../../hooks/useFormulario'
@@ -32,7 +33,8 @@ function valoresDo(produto) {
 // `categorias` já vem filtrada pela tela: as ativas, mais a atual do produto.
 export default function FormProduto({ produto, categorias, tema, aoSalvar, aoCancelar }) {
   const editando = Boolean(produto)
-  const { formulario, aoEnviar, campo, interruptor, erroGeral, enviando } = useFormulario({
+  const estoqueLido = useRef(produto?.estoque)
+  const { formulario, aoEnviar, campo, interruptor, definir, erroGeral, enviando } = useFormulario({
     inicial: valoresDo(produto),
     validar: validarProduto,
     enviar: async (v) => {
@@ -46,8 +48,22 @@ export default function FormProduto({ produto, categorias, tema, aoSalvar, aoCan
         ativo: v.ativo,
         ...Object.fromEntries(VINCULOS.map(({ nome }) => [nome, v[nome] || null])),
       }
-      if (editando) await api.put(`/produtos/${produto.id}`, corpo)
-      else await api.post('/produtos', corpo)
+      if (!editando) await api.post('/produtos', corpo)
+      else {
+        try {
+          await api.put(`/produtos/${produto.id}`, { ...corpo, estoque_lido: estoqueLido.current })
+        } catch (e) {
+          // Houve venda ou devolução: traz o estoque de agora, sem perder o resto do que foi digitado.
+          if (e.response?.status === 409) {
+            const { data } = await api.get(`/admin/produtos/${produto.id}`)
+            if (data.estoque !== estoqueLido.current) {
+              estoqueLido.current = data.estoque
+              definir('estoque', String(data.estoque))
+            }
+          }
+          throw e
+        }
+      }
       aoSalvar()
     },
   })
