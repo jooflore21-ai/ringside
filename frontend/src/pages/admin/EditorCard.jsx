@@ -37,6 +37,7 @@ export default function EditorCard({ evento, aoAlterar }) {
     return { lutadores, cinturoes }
   })
   const proxima = useRef(0)
+  const adicionar = useRef(null)
   const novaChave = () => { proxima.current += 1; return proxima.current }
   const [lutas, setLutas] = useState(() => evento.lutas.map((luta) => ({
     chave: novaChave(), tipo: luta.tipo, lutadores: luta.participantes.map((p) => p.id),
@@ -132,7 +133,11 @@ export default function EditorCard({ evento, aoAlterar }) {
                       <IconButton aria-label={`Descer a luta ${numero}`} disabled={posicao === lutas.length - 1}
                         onClick={() => mover(posicao, 1)}><ArrowDownward /></IconButton>
                       <IconButton aria-label={`Remover a luta ${numero}`}
-                        onClick={() => mudar(lutas.filter((l) => l.chave !== luta.chave))}><Delete /></IconButton>
+                        onClick={() => {
+                          mudar(lutas.filter((l) => l.chave !== luta.chave))
+                          setAviso(`Luta ${numero} removida.`)
+                          setTimeout(() => adicionar.current?.focus())
+                        }}><Delete /></IconButton>
                     </Stack>
                     <TextField select label="Tipo" value={luta.tipo} onChange={(e) => trocarTipo(luta, e.target.value)}>
                       {Object.entries(TIPO_LUTA_ROTULO).map(([v, r]) => <MenuItem key={v} value={v} {...item}>{r}</MenuItem>)}
@@ -140,13 +145,14 @@ export default function EditorCard({ evento, aoAlterar }) {
                     {luta.lutadores.map((id, i) => (
                       // eslint-disable-next-line react/no-array-index-key
                       <TextField key={i} select label={rotuloDaVaga(luta.tipo, i)} value={id} error={Boolean(erroElenco)}
+                        slotProps={{ select: { SelectDisplayProps: { 'aria-describedby': erroElenco ? `erro-${luta.chave}` : undefined } } }}
                         onChange={(e) => editar(luta.chave, {
                           lutadores: luta.lutadores.map((atual, j) => (j === i ? e.target.value : atual)),
                         })}>
                         {escolhasDeLutador().map((l) => <MenuItem key={l.id} value={l.id} {...item}>{l.rotulo}</MenuItem>)}
                       </TextField>
                     ))}
-                    {erroElenco && <Alert severity="error" role="alert">{erroElenco}</Alert>}
+                    {erroElenco && <Alert id={`erro-${luta.chave}`} severity="error" role="alert">{erroElenco}</Alert>}
                     <TextField select label="Cinturão em jogo (opcional)" value={luta.cinturao}
                       error={Boolean(erro.cinturao_id)} helperText={erro.cinturao_id}
                       onChange={(e) => editar(luta.chave, { cinturao: e.target.value })}>
@@ -157,7 +163,7 @@ export default function EditorCard({ evento, aoAlterar }) {
                 </Paper>
               )
             })}
-            <Button variant="outlined" startIcon={<Add />} disabled={lutas.length >= MAXIMO_DE_LUTAS}
+            <Button ref={adicionar} variant="outlined" startIcon={<Add />} disabled={lutas.length >= MAXIMO_DE_LUTAS}
               onClick={() => mudar([...lutas, { chave: novaChave(), tipo: 'simples', lutadores: vagas('simples'), cinturao: '' }])}>
               Adicionar luta
             </Button>

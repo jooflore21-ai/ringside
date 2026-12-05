@@ -16,11 +16,13 @@ export default function Paginacao({ pagina, total, tamanho, aoMudar }) {
   return (
     <Stack component="nav" aria-label="Paginação" direction="row" spacing={1} alignItems="center"
       justifyContent="center" sx={{ mt: 2 }}>
-      <IconButton aria-label="Página anterior" disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
+      <IconButton aria-label="Página anterior" aria-disabled={pagina <= 1 || undefined} sx={{ opacity: pagina <= 1 ? 0.4 : 1 }}
+        onClick={() => pagina > 1 && aoMudar(pagina - 1)}>
         <ChevronLeft />
       </IconButton>
       <Typography aria-live="polite">{pagina} de {totalPaginas}</Typography>
-      <IconButton aria-label="Próxima página" disabled={pagina >= totalPaginas} onClick={() => aoMudar(pagina + 1)}>
+      <IconButton aria-label="Próxima página" aria-disabled={pagina >= totalPaginas || undefined} sx={{ opacity: pagina >= totalPaginas ? 0.4 : 1 }}
+        onClick={() => pagina < totalPaginas && aoMudar(pagina + 1)}>
         <ChevronRight />
       </IconButton>
     </Stack>

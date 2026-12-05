@@ -14,7 +14,7 @@ export default function CardProduto({ produto }) {
       <CardActionArea component={RouterLink} to={`/produtos/${produto.id}`}
         sx={{ height: '100%', display: 'flex', flexDirection: { xs: 'row', sm: 'column' },
           alignItems: { xs: 'center', sm: 'stretch' }, gap: 2, p: 1.5 }}>
-        <ImagemProduto produto={produto}
+        <ImagemProduto produto={produto} decorativa
           sx={{ width: { xs: 96, sm: '100%' }, height: { xs: 96, sm: 160 }, opacity: esgotado ? 0.5 : 1 }} />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, overflowWrap: 'break-word' }}>

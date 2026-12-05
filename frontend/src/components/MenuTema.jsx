@@ -22,10 +22,12 @@ export default function MenuTema() {
         sx={{ display: { xs: 'inline-flex', md: 'none' }, ml: -1 }}>
         <MenuIcon />
       </IconButton>
-      <Drawer open={aberto} onClose={() => setAberto(false)}>
+      <Drawer open={aberto} onClose={() => setAberto(false)}
+        slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-label': 'Menu' } }}>
         <List component="nav" aria-label="Áreas do site" sx={{ width: 240 }}>
           {[{ para: '/', rotulo: 'Loja' }, ...AREAS].map(({ para, rotulo }) => (
             <ListItemButton key={para} component={RouterLink} to={para} onClick={() => setAberto(false)}
+              aria-current={(para === '/' ? pathname === '/' : atual(para)) ? 'page' : undefined}
               selected={para === '/' ? pathname === '/' : Boolean(atual(para))} sx={{ minHeight: 48 }}>
               <ListItemText primary={rotulo} />
             </ListItemButton>

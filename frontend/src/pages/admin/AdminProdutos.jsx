@@ -18,7 +18,7 @@ const POR_PAGINA = 10
 
 function Miniatura({ produto }) {
   return (
-    <Avatar variant="rounded" src={produto.imagem_url ?? undefined} alt={`Imagem de ${produto.nome}`}
+    <Avatar variant="rounded" src={produto.imagem_url ?? undefined} alt=""
       sx={{ width: 56, height: 56 }}>
       {produto.nome.slice(0, 1).toUpperCase()}
     </Avatar>
@@ -99,7 +99,7 @@ export default function AdminProdutos() {
               <Stack direction="row" spacing={2} alignItems="flex-start">
                 <Miniatura produto={produto} />
                 <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700, overflowWrap: 'break-word' }}>
+                  <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, overflowWrap: 'break-word' }}>
                     {produto.nome}
                   </Typography>
                   <Typography color="text.secondary" variant="body2">{produto.categoria.nome}</Typography>

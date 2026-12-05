@@ -13,7 +13,7 @@ export default function ItemCarrinho({ item, avisos = [], indisponivel = false, 
   return (
     <Card component="li" sx={{ listStyle: 'none', p: 1.5 }}>
       <Stack direction="row" spacing={1.5}>
-        <ImagemProduto produto={produto} sx={{ width: 72, height: 72, opacity: indisponivel ? 0.5 : 1 }} />
+        <ImagemProduto decorativa produto={produto} sx={{ width: 72, height: 72, opacity: indisponivel ? 0.5 : 1 }} />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Link component={RouterLink} to={`/produtos/${produto.id}`} underline="hover" color="inherit"
             sx={{ fontWeight: 700, overflowWrap: 'anywhere', display: 'inline-block' }}>
