@@ -5,6 +5,7 @@ import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-rout
 import { useAuth } from '../contexts/AuthContext'
 import { useCarrinho } from '../contexts/CarrinhoContext'
 import MenuConta from './MenuConta'
+import MenuTema from './MenuTema'
 
 export default function Layout() {
   const { usuario, logado, ehAdmin, verificando, sair } = useAuth()
@@ -28,13 +29,16 @@ export default function Layout() {
     <>
       <AppBar position="sticky" color="default" component="header">
         <Toolbar component="nav" aria-label="Navegação principal" sx={{ gap: 1 }}>
-          <Box sx={{ flexGrow: 1 }}>
+          <MenuTema />
+          <Box sx={{ flexGrow: { xs: 1, md: 0 }, mr: { md: 2 } }}>
             <Typography component={RouterLink} to="/" variant="h6"
               sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'primary.light',
                 textDecoration: 'none', fontWeight: 800 }}>
               RINGSIDE
             </Typography>
           </Box>
+          {/* Em "md" o menu do tema (order 1) ocupa o meio; a conta e o carrinho vêm depois. */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, order: 2, minWidth: 0 }}>
           {logado && <MenuConta nome={usuario.nome} ehAdmin={ehAdmin} aoSair={aoSair} />}
           {!logado && !verificando && (
             <Button component={RouterLink} to="/login" state={estadoEntrar}>Entrar</Button>
@@ -42,6 +46,7 @@ export default function Layout() {
           <IconButton component={RouterLink} to="/carrinho" aria-label={`Carrinho com ${quantidadeTotal} itens`}>
             <Badge badgeContent={quantidadeTotal} color="primary"><ShoppingCartOutlined /></Badge>
           </IconButton>
+          </Box>
         </Toolbar>
       </AppBar>
       <Box component="main">
