@@ -42,9 +42,9 @@ def exige_admin(usuario: UsuarioAtual) -> Usuario:
 
 
 def exige_cliente(usuario: UsuarioAtual) -> Usuario:
-    """403 para quem não é cliente (ex.: administrador). Só cliente fecha pedido."""
+    """403 para quem não é cliente (ex.: administrador). Só cliente compra e pede cancelamento."""
     if usuario.papel != "cliente":
-        raise SemPermissao("Apenas clientes podem fechar pedidos.")
+        raise SemPermissao("Apenas clientes podem fazer isto.")
     return usuario
 
 

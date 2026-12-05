@@ -35,6 +35,14 @@ EmailLogin = Annotated[
 ]
 
 
+SenhaNova = Annotated[
+    str,
+    Field(min_length=SENHA_MINIMO, max_length=SENHA_MAXIMO),
+    AfterValidator(_cabe_no_bcrypt),
+    AfterValidator(sem_caractere_nulo),
+]
+
+
 class RegistroEntrada(BaseModel):
     # extra="forbid": quem tentar enviar "papel" recebe 422. O cadastro sempre cria cliente.
     model_config = ConfigDict(
@@ -46,12 +54,7 @@ class RegistroEntrada(BaseModel):
 
     nome: Nome
     email: EmailNovo
-    senha: Annotated[
-        str,
-        Field(min_length=SENHA_MINIMO, max_length=SENHA_MAXIMO),
-        AfterValidator(_cabe_no_bcrypt),
-        AfterValidator(sem_caractere_nulo),
-    ]
+    senha: SenhaNova
 
 
 class LoginEntrada(BaseModel):

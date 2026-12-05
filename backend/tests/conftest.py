@@ -6,6 +6,7 @@ As tabelas são esvaziadas antes de cada teste; o banco da loja nunca é tocado.
 
 import os
 import secrets
+from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import create_engine, text
@@ -33,7 +34,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.core.seguranca import criar_token, gerar_hash  # noqa: E402
 from app.db.sessao import SessaoLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base, Categoria, Produto, Usuario  # noqa: E402
+from app.models import Base, Categoria, ItemPedido, Pedido, Produto, Usuario  # noqa: E402
 
 PASTA_BACKEND = Path(__file__).resolve().parent.parent
 
@@ -133,5 +134,29 @@ def criar_produto(sessao):
         sessao.add(produto)
         sessao.commit()
         return produto
+
+    return _criar
+
+
+@pytest.fixture
+def cabecalho_de():
+    """Cabeçalho de autenticação de um usuário já criado."""
+    return _cabecalho
+
+
+@pytest.fixture
+def criar_pedido(sessao):
+    """Grava um pedido direto no banco (sem passar pela compra): `itens` = [(produto, quantidade)]."""
+
+    def _criar(usuario: Usuario, itens: list, status: str = "aguardando_pagamento", **campos) -> Pedido:
+        total = sum((Decimal(str(p.preco)) * q for p, q in itens), Decimal(0))
+        pedido = Pedido(
+            usuario_id=usuario.id, status=status, valor_total=total,
+            itens=[ItemPedido(produto=p, quantidade=q, preco_unitario=p.preco) for p, q in itens],
+            **campos,
+        )
+        sessao.add(pedido)
+        sessao.commit()
+        return pedido
 
     return _criar
