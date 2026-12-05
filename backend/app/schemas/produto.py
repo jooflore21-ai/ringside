@@ -80,6 +80,8 @@ class ProdutoEntrada(BaseModel):
     categoria_id: CategoriaId
     imagem_url: ImagemUrl = None
     ativo: bool = True
+    # Na edição, o estoque que a tela leu: se mudou nesse meio tempo (venda, devolução), 409.
+    estoque_lido: Estoque | None = None
     # Vínculos com o tema: opcionais e combináveis. Omitido na edição = fica como está.
     evento_id: CategoriaId | None = None
     lutador_id: CategoriaId | None = None

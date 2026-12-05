@@ -72,6 +72,7 @@ DE_OUTRA_CONTA = "Este pedido pertence a outra conta."
 SEM_PENDENCIA = "Este pedido não tem solicitação de cancelamento pendente."
 JA_SOLICITADO = "O cancelamento deste pedido já foi solicitado."
 NAO_SE_CANCELA = "Este pedido não pode mais ser cancelado."
+AGUARDA_DECISAO = "O cliente solicitou o cancelamento: aceite ou recuse antes de avançar."
 
 # Ciclo do pedido (RN-01). Estados finais: entregue e cancelado.
 TRANSICOES: dict[str, list[str]] = {
@@ -85,16 +86,25 @@ TRANSICOES: dict[str, list[str]] = {
 PODEM_SOLICITAR = tuple(s for s, proximos in TRANSICOES.items() if "cancelado" in proximos)
 
 
+def _permitidos(pedido: Pedido) -> list[str]:
+    """Com cancelamento pendente, o único destino é aceitar (ou recusar a solicitação antes)."""
+    proximos = TRANSICOES[pedido.status]
+    if pedido.cancelamento_solicitado_em is None:
+        return proximos
+    return [s for s in proximos if s == "cancelado"]
+
+
 def _detalhe(pedido: Pedido, *, admin: bool) -> PedidoDetalhe:
     base = PedidoSaida.de(pedido).model_dump()
     return PedidoDetalhe(
         **base,
         cancelamento_solicitado=pedido.cancelamento_solicitado_em is not None,
         pode_solicitar_cancelamento=(
-            pedido.status in PODEM_SOLICITAR and pedido.cancelamento_solicitado_em is None
+            # Só o cliente solicita; quem vê como administrador é recusado pela rota.
+            not admin and pedido.status in PODEM_SOLICITAR and pedido.cancelamento_solicitado_em is None
         ),
         cliente=ClienteResumo.model_validate(pedido.usuario) if admin else None,
-        permitidos=TRANSICOES[pedido.status] if admin else None,
+        permitidos=_permitidos(pedido) if admin else None,
     )
 
 
@@ -146,11 +156,13 @@ def mudar_status(sessao: Session, pedido_id: int, novo: str) -> PedidoDetalhe:
         pedido = pedidos.travar(sessao, pedido_id)
         if pedido is None:
             raise NaoEncontrado(NAO_ENCONTRADO)
-        permitidos = TRANSICOES[pedido.status]
+        permitidos = _permitidos(pedido)
         if novo not in permitidos:
-            raise TransicaoInvalida(
-                f"Não é possível passar de «{pedido.status}» para «{novo}».", pedido.status, permitidos,
+            detalhe = (
+                AGUARDA_DECISAO if novo in TRANSICOES[pedido.status]
+                else f"Não é possível passar de «{pedido.status}» para «{novo}»."
             )
+            raise TransicaoInvalida(detalhe, pedido.status, permitidos)
         if novo == "cancelado":
             _devolver_estoque(sessao, pedido)
         pedido.status = novo

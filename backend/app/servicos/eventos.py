@@ -74,13 +74,6 @@ def desativar(sessao: Session, evento_id: int) -> None:
         sessao.commit()
 
 
-def _ativos(sessao: Session, modelo, ids: set[int]) -> dict:
-    if not ids:
-        return {}
-    consulta = select(modelo).where(modelo.id.in_(ids), modelo.ativo.is_(True))
-    return {registro.id: registro for registro in sessao.scalars(consulta)}
-
-
 def _elenco(posicao: int, luta: LutaEntrada) -> list[tuple[int, int | None]]:
     """Confere a forma da luta e devolve [(lutador_id, time)]."""
     campo = f"lutas.{posicao}"
@@ -108,14 +101,32 @@ def _ids(luta: LutaEntrada) -> list[int]:
     return [*luta.lutador_ids, *(i for time in luta.times or [] for i in time)]
 
 
-def _confere_luta(posicao: int, luta: LutaEntrada, lutadores: dict, cinturoes: dict) -> list[tuple[int, int | None]]:
+def _existentes(sessao: Session, modelo, ids: set[int]) -> dict:
+    if not ids:
+        return {}
+    return {r.id: r for r in sessao.scalars(select(modelo).where(modelo.id.in_(ids)))}
+
+
+def _mesma_luta(antigas: list[Luta], posicao: int, ids: set[int]) -> list[Luta]:
+    """Lutas do card gravado que correspondem a esta: mesma posição ou mesmos participantes."""
+    return [a for a in antigas if a.ordem == posicao + 1 or {p.lutador_id for p in a.participantes} == ids]
+
+
+def _confere_luta(
+    posicao: int, luta: LutaEntrada, lutadores: dict, cinturoes: dict, antigas: list[Luta],
+) -> list[tuple[int, int | None]]:
     elenco = _elenco(posicao, luta)
-    if any(i not in lutadores for i, _ in elenco):
+    antes = _mesma_luta(antigas, posicao, {i for i, _ in elenco})
+    # Quem foi desativado depois continua na luta em que já estava, mas não entra em outra.
+    ja_estavam = {p.lutador_id for a in antes for p in a.participantes}
+    if any(i not in lutadores or (not lutadores[i].ativo and i not in ja_estavam) for i, _ in elenco):
         campo = "times" if luta.tipo == "duplas" else "lutador_ids"
         raise DadoInvalido(f"lutas.{posicao}.{campo}", "Há lutador inexistente ou inativo.")
     # Qualquer cinturão ativo vale em qualquer tipo de luta (RN-08).
-    if luta.cinturao_id is not None and luta.cinturao_id not in cinturoes:
-        raise DadoInvalido(f"lutas.{posicao}.cinturao_id", "Cinturão não encontrado ou inativo.")
+    if luta.cinturao_id is not None:
+        cinturao = cinturoes.get(luta.cinturao_id)
+        if cinturao is None or (not cinturao.ativo and all(a.cinturao_id != cinturao.id for a in antes)):
+            raise DadoInvalido(f"lutas.{posicao}.cinturao_id", "Cinturão não encontrado ou inativo.")
     return elenco
 
 
@@ -124,10 +135,11 @@ def substituir_card(sessao: Session, evento_id: int, dados: CardEntrada) -> Even
     try:
         if eventos.travar(sessao, evento_id) is None:
             raise NaoEncontrado(NAO_ENCONTRADO)
-        lutadores = _ativos(sessao, Lutador, {i for luta in dados.lutas for i in _ids(luta)})
-        cinturoes = _ativos(sessao, Cinturao, {l.cinturao_id for l in dados.lutas if l.cinturao_id})
+        antigas = list(sessao.scalars(select(Luta).where(Luta.evento_id == evento_id)))
+        lutadores = _existentes(sessao, Lutador, {i for luta in dados.lutas for i in _ids(luta)})
+        cinturoes = _existentes(sessao, Cinturao, {l.cinturao_id for l in dados.lutas if l.cinturao_id})
         elencos = [
-            _confere_luta(posicao, luta, lutadores, cinturoes) for posicao, luta in enumerate(dados.lutas)
+            _confere_luta(posicao, luta, lutadores, cinturoes, antigas) for posicao, luta in enumerate(dados.lutas)
         ]
 
         eventos.apagar_card(sessao, evento_id)  # sai antes de entrar: a posição é única no evento

@@ -130,6 +130,15 @@ def _campeoes(sessao: Session, cinturao: Cinturao, dados: CoroacaoEntrada) -> tu
     return faccao, membros
 
 
+def _recusar_recoroacao(reinado: Reinado | None, faccao: Faccao | None, membros: list[Lutador], quem: str) -> None:
+    """Coroar de novo quem já é campeão partiria o reinado em dois, sem volta."""
+    if reinado is None:
+        return
+    mesmos = {c.lutador_id for c in reinado.campeoes} == {m.id for m in membros}
+    if mesmos and reinado.faccao_id == (faccao.id if faccao else None):
+        raise DadoInvalido("faccao_id" if faccao else "lutador_id", f"Este já é o {quem}.")
+
+
 def _inicio(pedido: datetime | None, agora: datetime, limites: list[tuple[datetime | None, str]]) -> datetime:
     """A data pedida (ou agora), recusada se for futura ou anterior a algum dos limites."""
     inicio = pedido or agora
@@ -155,6 +164,7 @@ def coroar(sessao: Session, cinturao_id: int, dados: CoroacaoEntrada) -> Cintura
             raise Conflito(INTERINO_EM_ABERTO)  # RN-21
         faccao, membros = _campeoes(sessao, cinturao, dados)
         atual = cinturoes.reinado_atual(sessao, cinturao.id)
+        _recusar_recoroacao(atual, faccao, membros, "campeão atual")
         limites = (
             [(atual.campeao_desde, "O início não pode ser anterior ao do reinado atual.")]
             if atual is not None
@@ -182,6 +192,7 @@ def coroar_interino(sessao: Session, cinturao_id: int, dados: CoroacaoEntrada) -
                 "faccao_id" if faccao is not None else "lutador_id", "O interino não pode incluir quem já é o campeão."
             )
         anterior = cinturoes.reinado_interino(sessao, cinturao.id)
+        _recusar_recoroacao(anterior, faccao, membros, "campeão interino atual")
         limites = [
             (atual.campeao_desde, "O início não pode ser anterior ao do campeão."),
             (cinturoes.ultimo_fim(sessao, cinturao.id, interinos=True),
