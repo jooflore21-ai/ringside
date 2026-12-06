@@ -10,6 +10,7 @@ from app.schemas.produto import ProdutoEntrada
 NAO_ENCONTRADO = "Produto não encontrado."
 CATEGORIA_INEXISTENTE = "Categoria não encontrada."
 CATEGORIA_INATIVA = "A categoria está inativa. Reative-a ou escolha outra."
+ESTOQUE_MUDOU = "O estoque mudou enquanto você editava: agora é {atual}. Confira e salve de novo."
 
 # Campo do vínculo -> (o que ele aponta, mensagem quando não existe).
 VINCULOS = {
@@ -67,7 +68,12 @@ def criar(sessao: Session, dados: ProdutoEntrada) -> Produto:
 
 
 def atualizar(sessao: Session, produto_id: int, dados: ProdutoEntrada) -> Produto:
+    # Trava antes de ler: nenhuma venda entra entre a conferência do estoque e a gravação.
+    estoque_atual = produtos.travar_estoque(sessao, produto_id)
     produto = obter(sessao, produto_id)
+    if dados.estoque_lido is not None and dados.estoque_lido != estoque_atual:
+        sessao.rollback()
+        raise Conflito(ESTOQUE_MUDOU.format(atual=estoque_atual))
     # RN-06 e RN-10: ao mudar de categoria ou ao ficar ativo, a categoria precisa estar ativa.
     exigir_ativa = dados.ativo or dados.categoria_id != produto.categoria_id
     categoria = _categoria(sessao, dados.categoria_id, exigir_ativa=exigir_ativa)

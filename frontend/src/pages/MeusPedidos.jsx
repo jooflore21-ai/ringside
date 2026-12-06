@@ -21,7 +21,7 @@ export default function MeusPedidos() {
   return (
     <>
       <Typography variant="h4" component="h1" gutterBottom>Meus pedidos</Typography>
-      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && itens.length === 0}
+      <EstadoRequisicao carregando={carregando && !dados} erro={erro} vazio={!erro && dados && dados.total === 0}
         mensagemVazio="Você ainda não fez nenhum pedido.">
         <Stack component="ul" spacing={1.5} sx={{ p: 0, m: 0 }} aria-label="Pedidos">
           {itens.map((p) => <CartaoPedido key={p.id} pedido={p} para={`/meus-pedidos/${p.id}`} />)}
@@ -32,7 +32,7 @@ export default function MeusPedidos() {
         )}
       </EstadoRequisicao>
       {erro && <Button sx={{ mt: 2 }} variant="contained" onClick={recarregar}>Tentar de novo</Button>}
-      {dados && itens.length === 0 && (
+      {dados && dados.total === 0 && (
         <Button sx={{ mt: 2 }} variant="contained" component={RouterLink} to="/">Ver o catálogo</Button>
       )}
     </>

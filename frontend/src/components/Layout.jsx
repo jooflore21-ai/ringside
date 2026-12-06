@@ -1,4 +1,5 @@
 import { startTransition } from 'react'
+import { useNavegacaoAcessivel } from '../hooks/useNavegacaoAcessivel'
 import { AppBar, Badge, Box, Container, IconButton, Toolbar, Typography, Button } from '@mui/material'
 import ShoppingCartOutlined from '@mui/icons-material/ShoppingCartOutlined'
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -12,6 +13,7 @@ export default function Layout() {
   const { quantidadeTotal } = useCarrinho()
   const local = useLocation()
   const navigate = useNavigate()
+  const conteudo = useNavegacaoAcessivel()
 
   // Quem clica em "Entrar" volta para a página onde estava.
   const jaNoAcesso = ['/login', '/cadastro'].includes(local.pathname)
@@ -27,6 +29,13 @@ export default function Layout() {
 
   return (
     <>
+      <Box component="a" href="#conteudo"
+        onClick={(e) => { e.preventDefault(); conteudo.current.focus() }}
+        sx={{ position: 'absolute', left: 8, top: -100, zIndex: 'tooltip', minHeight: 44, px: 2,
+          display: 'inline-flex', alignItems: 'center', bgcolor: 'background.paper', color: 'primary.light',
+          '&:focus': { top: 8 } }}>
+        Pular para o conteúdo
+      </Box>
       <AppBar position="sticky" color="default" component="header">
         <Toolbar component="nav" aria-label="Navegação principal" sx={{ gap: 1 }}>
           <MenuTema />
@@ -43,13 +52,13 @@ export default function Layout() {
           {!logado && !verificando && (
             <Button component={RouterLink} to="/login" state={estadoEntrar}>Entrar</Button>
           )}
-          <IconButton component={RouterLink} to="/carrinho" aria-label={`Carrinho com ${quantidadeTotal} itens`}>
+          <IconButton component={RouterLink} to="/carrinho" aria-label={`Carrinho com ${quantidadeTotal} ${quantidadeTotal === 1 ? 'item' : 'itens'}`}>
             <Badge badgeContent={quantidadeTotal} color="primary"><ShoppingCartOutlined /></Badge>
           </IconButton>
           </Box>
         </Toolbar>
       </AppBar>
-      <Box component="main">
+      <Box component="main" id="conteudo" ref={conteudo} tabIndex={-1}>
         <Container sx={{ py: 3 }}>
           <Outlet />
         </Container>

@@ -56,7 +56,7 @@ export default function AdminCategorias() {
             <Paper key={categoria.id} component="li" sx={{ p: 2 }}>
               <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between"
                 sx={{ mb: 1 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
                   {categoria.nome}
                 </Typography>
                 <SeloStatus ativo={categoria.ativo} />

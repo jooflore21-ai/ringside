@@ -28,7 +28,7 @@ export function useFiltrosNaUrl() {
 }
 
 // Lista pública paginada: carregando, erro, vazio e a grade de cartões.
-export default function ListaPublica({ titulo, url, consulta = {}, filtros, controles, item, vazio, um, varios, semLimpar }) {
+export default function ListaPublica({ titulo, url, consulta = {}, filtros, controles, item, vazio, um, varios, semLimpar, painel }) {
   const { pagina, alterar, limpar } = filtros
   const lista = useCarregar(
     (signal) => api.get(url, { params: { ...consulta, pagina, tamanho: POR_PAGINA }, signal }).then((r) => r.data),
@@ -46,6 +46,7 @@ export default function ListaPublica({ titulo, url, consulta = {}, filtros, cont
         {lista.dados && !lista.erro ? `${total} ${total === 1 ? um : varios}` : ''}
       </Typography>
 
+      <Box {...painel}>
       <EstadoRequisicao carregando={lista.carregando && !lista.dados} erro={lista.erro}>
         {lista.dados && itens.length === 0 ? (
           <Stack spacing={2} alignItems="center" sx={{ py: 4 }}>
@@ -62,6 +63,7 @@ export default function ListaPublica({ titulo, url, consulta = {}, filtros, cont
           </Box>
         )}
       </EstadoRequisicao>
+      </Box>
       {lista.erro && <Stack direction="row"><Button variant="contained" onClick={lista.recarregar}>Tentar de novo</Button></Stack>}
       {lista.dados && (
         <Paginacao pagina={pagina} total={total} tamanho={POR_PAGINA}

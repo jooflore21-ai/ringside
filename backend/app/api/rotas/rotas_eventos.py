@@ -21,14 +21,14 @@ Quando = Annotated[
 ]
 
 _404 = nao_encontrado(eventos.NAO_ENCONTRADO, "/eventos/999")
-_422 = invalido("/eventos", "data_hora", "Input should have timezone info")
+_422 = invalido("/eventos", "data_hora", "Informe a data com o fuso horário (ex.: -03:00).")
 
 
 @router.get(
     "",
     response_model=Pagina[EventoResumo],
     summary="Eventos ativos: próximos ou passados",
-    responses={422: invalido("/eventos", "quando", "Input should be 'proximos' or 'passados'")},
+    responses={422: invalido("/eventos", "quando", "Valor inválido. Use 'proximos' ou 'passados'.")},
 )
 def listar(
     sessao: SessaoBanco, quando: Quando = "proximos", pagina: Pagina_ = 1, tamanho: Tamanho = TAMANHO_PUBLICO,

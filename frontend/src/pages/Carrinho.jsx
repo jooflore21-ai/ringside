@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Button, Stack, Typography } from '@mui/material'
+import { visuallyHidden } from '@mui/utils'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { api, mensagemDeErro } from '../api/cliente'
 import ItemCarrinho from '../components/ItemCarrinho'
@@ -26,6 +27,26 @@ export default function Carrinho() {
   const [erroPedido, setErroPedido] = useState(null)
   const [problemas, setProblemas] = useState([]) // lista do 409
   const enviandoRef = useRef(false)
+  const [anuncio, setAnuncio] = useState('')
+  const titulo = useRef(null)
+  const lista = useRef(null)
+
+  function removerItem(produto, posicao) {
+    remover(produto.id)
+    setAnuncio(`${produto.nome} removido do carrinho.`)
+    // Depois da remoção, o foco vai ao item que ocupou o lugar (ou ao título).
+    setTimeout(() => {
+      const botoes = lista.current?.querySelectorAll('[aria-label^="Remover "]') ?? []
+      const proximo = botoes[Math.min(posicao, botoes.length - 1)]
+      ;(proximo ?? titulo.current)?.focus()
+    })
+  }
+  const Anuncio = (
+    <Typography role="status" sx={visuallyHidden}>
+      {anuncio}
+    </Typography>
+  )
+  const Titulo = <Typography variant="h4" component="h1" ref={titulo} tabIndex={-1}>Carrinho</Typography>
   const itensRef = useRef(itens)
   itensRef.current = itens
 
@@ -113,7 +134,8 @@ export default function Carrinho() {
   if (itens.length === 0) {
     return (
       <Stack spacing={2} alignItems="flex-start">
-        <Typography variant="h4" component="h1">Carrinho</Typography>
+        {Titulo}
+        {Anuncio}
         <Typography color="text.secondary">Seu carrinho está vazio.</Typography>
         <Button variant="contained" component={RouterLink} to="/">Ver o catálogo</Button>
       </Stack>
@@ -144,7 +166,8 @@ export default function Carrinho() {
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h4" component="h1">Carrinho</Typography>
+      {Titulo}
+      {Anuncio}
 
       {falhaRede && (
         <Alert severity="warning" role="alert"
@@ -168,11 +191,11 @@ export default function Carrinho() {
 
       {erroPedido && <Alert severity="error" role="alert">{erroPedido}</Alert>}
 
-      <Stack component="ul" spacing={1.5} sx={{ p: 0, m: 0 }} aria-label="Itens do carrinho">
-        {itens.map((item) => (
+      <Stack component="ul" ref={lista} spacing={1.5} sx={{ p: 0, m: 0 }} aria-label="Itens do carrinho">
+        {itens.map((item, posicao) => (
           <ItemCarrinho key={item.produto.id} item={item} avisos={avisos[item.produto.id]}
             indisponivel={Boolean(indisponiveis[item.produto.id])} desabilitado={enviando}
-            aoAlterar={(q) => alterar(item.produto.id, q)} aoRemover={() => remover(item.produto.id)} />
+            aoAlterar={(q) => alterar(item.produto.id, q)} aoRemover={() => removerItem(item.produto, posicao)} />
         ))}
       </Stack>
 

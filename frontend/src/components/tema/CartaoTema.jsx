@@ -10,7 +10,7 @@ export default function CartaoTema({ para, titulo, imagem, children }) {
       <CardActionArea component={RouterLink} to={para}
         sx={{ height: '100%', minHeight: 88, display: 'flex', justifyContent: 'flex-start', gap: 2, p: 1.5 }}>
         {imagem !== undefined && (
-          <ImagemProduto produto={{ nome: titulo, imagem_url: imagem }} sx={{ width: 80, height: 80 }} />
+          <ImagemProduto decorativa produto={{ nome: titulo, imagem_url: imagem }} sx={{ width: 80, height: 80 }} />
         )}
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, overflowWrap: 'break-word' }}>

@@ -1,5 +1,7 @@
 # 006 — Tema wrestling: eventos, lutadores, facções e cinturões
 
+> A fase 7 mudou duas regras daqui: não se coroa de novo quem já é campeão, e lutador ou cinturão desativado continua na luta em que já estava. Veja a [spec 007](../007-qualidade/spec.md).
+
 **Requisitos:** conjunto equivalente da proposta própria (enunciado, seção "proposta própria"): CRUD completo de pelo menos 2 entidades com listagem, busca, filtro e paginação, relações 1:N e N:N. **Branch:** `feature/tema-wrestling` (a partir da `main`, depois da fase 5).
 **Versão:** 1.2 (times nas lutas de duplas, cinturão em qualquer tipo de luta, campeão interino). **Status:** aprovada.
 

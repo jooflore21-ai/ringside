@@ -27,6 +27,11 @@ def buscar_por_id(sessao: Session, produto_id: int) -> Produto | None:
     )
 
 
+def travar_estoque(sessao: Session, produto_id: int) -> int | None:
+    """Trava a linha do produto até o fim da transação e devolve o estoque gravado."""
+    return sessao.scalar(select(Produto.estoque).where(Produto.id == produto_id).with_for_update())
+
+
 def criar(
     sessao: Session, *, nome: str, descricao: str | None, preco: Decimal, estoque: int,
     imagem_url: str | None, ativo: bool, categoria: Categoria,

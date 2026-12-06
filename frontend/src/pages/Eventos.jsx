@@ -10,12 +10,13 @@ export default function Eventos() {
   return (
     <ListaPublica titulo="Eventos" url="/eventos" filtros={filtros} consulta={{ quando }}
       um="evento" varios="eventos" semLimpar
+      painel={{ id: 'painel', role: 'tabpanel', 'aria-labelledby': `aba-${quando}` }}
       vazio={quando === 'passados' ? 'Nenhum evento passado.' : 'Nenhum evento marcado.'}
       controles={
         <Tabs value={quando} variant="fullWidth" aria-label="Período dos eventos"
           onChange={(_, valor) => filtros.alterar({ quando: valor === 'passados' ? valor : '' })}>
-          <Tab value="proximos" label="Próximos" />
-          <Tab value="passados" label="Passados" />
+          <Tab value="proximos" label="Próximos" id="aba-proximos" aria-controls="painel" />
+          <Tab value="passados" label="Passados" id="aba-passados" aria-controls="painel" />
         </Tabs>
       }
       item={(evento) => (

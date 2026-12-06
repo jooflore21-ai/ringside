@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, IconButton, MenuItem, Paper, Snackbar, Stack, TextField, Typography } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
@@ -29,7 +29,7 @@ function problemaDa(luta) {
 }
 
 // O card inteiro é editado aqui e gravado de uma vez: a ordem da tela é a ordem das lutas.
-export default function EditorCard({ evento }) {
+export default function EditorCard({ evento, aoAlterar }) {
   const opcoes = useCarregar(async (signal) => {
     const [lutadores, cinturoes] = await Promise.all([
       listarTudo('/lutadores', signal), listarTudo('/cinturoes', signal),
@@ -37,6 +37,7 @@ export default function EditorCard({ evento }) {
     return { lutadores, cinturoes }
   })
   const proxima = useRef(0)
+  const adicionar = useRef(null)
   const novaChave = () => { proxima.current += 1; return proxima.current }
   const [lutas, setLutas] = useState(() => evento.lutas.map((luta) => ({
     chave: novaChave(), tipo: luta.tipo, lutadores: luta.participantes.map((p) => p.id),
@@ -47,6 +48,7 @@ export default function EditorCard({ evento }) {
   const [alterado, setAlterado] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  useEffect(() => { aoAlterar?.(alterado) }, [alterado, aoAlterar])
 
   function mudar(novas, chave) {
     setLutas(novas)
@@ -131,7 +133,11 @@ export default function EditorCard({ evento }) {
                       <IconButton aria-label={`Descer a luta ${numero}`} disabled={posicao === lutas.length - 1}
                         onClick={() => mover(posicao, 1)}><ArrowDownward /></IconButton>
                       <IconButton aria-label={`Remover a luta ${numero}`}
-                        onClick={() => mudar(lutas.filter((l) => l.chave !== luta.chave))}><Delete /></IconButton>
+                        onClick={() => {
+                          mudar(lutas.filter((l) => l.chave !== luta.chave))
+                          setAviso(`Luta ${numero} removida.`)
+                          setTimeout(() => adicionar.current?.focus())
+                        }}><Delete /></IconButton>
                     </Stack>
                     <TextField select label="Tipo" value={luta.tipo} onChange={(e) => trocarTipo(luta, e.target.value)}>
                       {Object.entries(TIPO_LUTA_ROTULO).map(([v, r]) => <MenuItem key={v} value={v} {...item}>{r}</MenuItem>)}
@@ -139,13 +145,14 @@ export default function EditorCard({ evento }) {
                     {luta.lutadores.map((id, i) => (
                       // eslint-disable-next-line react/no-array-index-key
                       <TextField key={i} select label={rotuloDaVaga(luta.tipo, i)} value={id} error={Boolean(erroElenco)}
+                        slotProps={{ select: { SelectDisplayProps: { 'aria-describedby': erroElenco ? `erro-${luta.chave}` : undefined } } }}
                         onChange={(e) => editar(luta.chave, {
                           lutadores: luta.lutadores.map((atual, j) => (j === i ? e.target.value : atual)),
                         })}>
                         {escolhasDeLutador().map((l) => <MenuItem key={l.id} value={l.id} {...item}>{l.rotulo}</MenuItem>)}
                       </TextField>
                     ))}
-                    {erroElenco && <Alert severity="error" role="alert">{erroElenco}</Alert>}
+                    {erroElenco && <Alert id={`erro-${luta.chave}`} severity="error" role="alert">{erroElenco}</Alert>}
                     <TextField select label="Cinturão em jogo (opcional)" value={luta.cinturao}
                       error={Boolean(erro.cinturao_id)} helperText={erro.cinturao_id}
                       onChange={(e) => editar(luta.chave, { cinturao: e.target.value })}>
@@ -156,7 +163,7 @@ export default function EditorCard({ evento }) {
                 </Paper>
               )
             })}
-            <Button variant="outlined" startIcon={<Add />} disabled={lutas.length >= MAXIMO_DE_LUTAS}
+            <Button ref={adicionar} variant="outlined" startIcon={<Add />} disabled={lutas.length >= MAXIMO_DE_LUTAS}
               onClick={() => mudar([...lutas, { chave: novaChave(), tipo: 'simples', lutadores: vagas('simples'), cinturao: '' }])}>
               Adicionar luta
             </Button>

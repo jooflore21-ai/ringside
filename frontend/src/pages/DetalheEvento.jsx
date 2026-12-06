@@ -19,7 +19,7 @@ export default function DetalheEvento() {
             <Stack component="ol" spacing={1.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
               {evento.lutas.map((luta) => (
                 <Paper component="li" key={luta.ordem} sx={{ p: 2 }}>
-                  <Typography variant="subtitle2" color="text.secondary">
+                  <Typography variant="subtitle2" component="h3" color="text.secondary">
                     Luta {luta.ordem} · {TIPO_LUTA_ROTULO[luta.tipo]}
                   </Typography>
                   <Elenco luta={luta} />
