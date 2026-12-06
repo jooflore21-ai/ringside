@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versão C: Programa</title>
+<script src="comum.js"></script>
+<style>
+/* Versão C, Programa: ingresso e programa de luta, picote, calendário em faixa, reserva numa página só com o ingresso montando ao vivo. */
+body{padding-bottom:24px}
+header.topo{background:#161616;border-bottom:1px dashed var(--ouro)}
+.topo-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 12px;min-height:56px}
+.marca{font:800 1.5rem var(--ft);font-synthesis:none;text-transform:uppercase;letter-spacing:.08em;color:var(--ouro);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.abas{position:sticky;top:0;z-index:30;background:#161616;border-bottom:1px solid var(--linha)}
+.abas-in{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto;padding:0 8px}
+.abas a{flex:1 0 auto;min-height:48px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;color:var(--suave);text-decoration:none;font:700 1rem var(--fd);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:3px solid transparent}
+.abas a[aria-current=page]{color:var(--ouro);border-color:var(--ouro)}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 24px}main:focus{outline:none}
+.proto{font-size:.72rem;color:var(--suave);text-align:center;padding:6px 12px 0}
+.pilha{display:grid;gap:16px}.pilha>*{min-width:0}.duas>*,.reserva>*{min-width:0}
+h1{font-size:clamp(2.4rem,9vw,4rem)}h2{font-size:1.6rem;margin-bottom:8px}
+/* ingresso */
+.ing{--furo:var(--bg);position:relative;display:grid;background:var(--papel2);border:1px solid var(--linha);border-radius:16px;color:inherit;text-decoration:none}
+.ing .corpo{padding:18px 18px 20px;display:grid;gap:8px}
+.ing .stub{padding:16px 18px 18px;border-top:2px dashed rgba(255,193,7,.55);display:grid;gap:10px;align-content:center;position:relative}
+.ing .stub::before,.ing .stub::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--furo);border:1px solid var(--linha)}
+.ing .stub::before{left:-11px;clip-path:inset(0 0 0 50%)}.ing .stub::after{right:-11px;clip-path:inset(0 50% 0 0)}
+.ing h2,.ing h3{margin:0}
+.ing .data{font:700 1.2rem var(--fd);color:var(--ouro);text-transform:uppercase;font-synthesis:none}
+.cont{display:flex;gap:14px}
+.cont div{text-align:center}.cont b{display:block;font:700 2rem/1 var(--fd);font-synthesis:none;font-variant-numeric:tabular-nums}
+.cont span{font-size:.7rem;color:var(--suave);text-transform:uppercase;letter-spacing:.08em}
+a.ing:focus-visible{outline:2px solid var(--ouro)}
+/* faixa de dias e calendário */
+.dias{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.dias>*{flex:0 0 56px;min-height:76px;border-radius:14px;border:1px solid var(--linha);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--suave);scroll-snap-align:start}
+.dias small{font:600 .72rem var(--fd);text-transform:uppercase;letter-spacing:.08em}.dias b{font:700 1.6rem/1 var(--fd);font-synthesis:none}
+.dias .tem{background:var(--ouro);color:#111;border-color:var(--ouro)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .sem{font:600 .75rem var(--fd);text-transform:uppercase;color:var(--suave);padding:4px 0}
+.cal span,.cal button{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 1rem var(--fd)}
+.cal span{color:#777}
+.cal button{background:var(--ouro);color:#111;font-weight:700}
+.cal button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
+.mes{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mes h2{margin:0;text-align:center;flex:1}
+.mes button{width:48px;height:48px;border-radius:50%;border:2px solid var(--linha);font-size:1.4rem}
+.mes button[disabled]{opacity:.35;cursor:not-allowed}
+/* programa de lutas */
+ol.prog{list-style:none;display:grid;gap:0;counter-reset:l}
+ol.prog li{counter-increment:l;display:grid;grid-template-columns:36px 1fr;gap:12px;padding:12px 0;border-bottom:1px dashed var(--linha)}
+ol.prog li::before{content:counter(l);font:700 1.8rem/1 var(--fd);color:var(--ouro);font-synthesis:none}
+ol.prog .vs{font:700 1.4rem/1.1 var(--ft);text-transform:uppercase;font-synthesis:none}
+ol.prog .vs i{font-style:normal;color:var(--cor-texto);padding:0 6px}
+.linhas{display:grid;gap:0}
+.linhas>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--linha)}
+/* reserva numa página */
+.passo{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:16px;display:grid;gap:12px}
+.passo h2{display:flex;align-items:center;gap:10px;margin:0}
+.passo h2 .n{width:32px;height:32px;border-radius:50%;background:var(--ouro);color:#111;display:inline-flex;align-items:center;justify-content:center;font:700 1.1rem var(--fd);font-synthesis:none;flex:0 0 32px}
+.opcao{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--papel2);border:2px solid var(--linha);border-radius:12px;padding:12px 14px;min-height:60px}
+.opcao[aria-checked=true]{border-color:var(--ouro);background:rgba(255,193,7,.08)}
+.opcao .p{margin-left:auto;font:700 1.3rem var(--fd);font-synthesis:none;white-space:nowrap}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #888;flex:0 0 22px}
+.opcao[aria-checked=true] .radio{border-color:var(--ouro);background:radial-gradient(var(--ouro) 45%,transparent 50%)}
+.fila{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.fila>b{width:52px;font:600 .85rem var(--fd);text-transform:uppercase;color:var(--suave)}
+.lugares{overflow-x:auto;padding:4px}
+.as{width:44px;height:44px;flex:0 0 44px;border-radius:10px 10px 4px 4px;border:2px solid #777;background:#222;font:700 .9rem var(--fd)}
+.as[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#111}
+.as:disabled{background:#2b1a1a;border-color:#3d2323;color:#777;cursor:not-allowed}
+.qtd{display:flex;align-items:center;gap:14px}
+.qtd button{width:52px;height:52px;border-radius:50%;border:2px solid var(--ouro);color:var(--ouro);font-size:1.6rem}
+.qtd output{font:700 2.2rem var(--fd);min-width:36px;text-align:center}
+.pix{display:grid;gap:12px;justify-items:center;text-align:center;border:1px dashed var(--ouro);border-radius:12px;padding:14px}
+.pix .q{width:170px;height:170px}
+.copia{width:100%;word-break:break-all;font:.78rem/1.3 Consolas,monospace;background:#0b0b0b;border:1px solid var(--linha);border-radius:8px;padding:10px;text-align:left;color:var(--suave)}
+.previa .stub .q{width:96px;height:96px;filter:blur(5px);opacity:.7}
+.previa.pronto .stub .q{filter:none;opacity:1}
+.vazio{color:var(--suave)}
+.codigo{font:700 2.2rem var(--fd);letter-spacing:.14em;font-synthesis:none}
+@media (min-width:700px){.ing{grid-template-columns:1fr 220px}.ing .stub{border-top:0;border-left:2px dashed rgba(255,193,7,.55)}
+ .ing .stub::before,.ing .stub::after{left:-11px;right:auto;clip-path:none;top:auto;width:20px;height:20px}.ing .stub::before{top:-11px;clip-path:inset(50% 0 0 0)}.ing .stub::after{bottom:-11px;clip-path:inset(0 0 50% 0)}}
+@media (min-width:900px){
+ main{padding:24px 24px 40px}
+ .reserva{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:start}.lateral{position:sticky;top:72px}
+ .duas{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+ .ing.grande{grid-template-columns:1fr 280px}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in"><a class="marca" href="#/">Ringside</a><span class="suave" style="font-size:.8rem">Programa oficial</span></div></header>
+<nav class="abas" aria-label="Principal"><div class="abas-in" id="abas"></div></nav>
+<p class="proto">Versão C · Programa · dados de exemplo, nada é gravado nem cobrado</p>
+<main id="conteudo" tabindex="-1"></main>
+<script>
+'use strict';
+const { R, SHOWS, SETORES, MES, DIA, dinheiro, hm, esc, setor, show, ico } = RS;
+const $ = (s) => document.querySelector(s);
+const NAV = [['inicio', 'Início', '#/'], ['agenda', 'Agenda', '#/agenda'], ['reservar', 'Reservar', '#/reservar'], ['ingressos', 'Ingressos', '#/ingressos']];
+const MESES = [[2026, 11], [2027, 0], [2027, 1]], NOMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+let mesIdx = 0, diaSel = null, foco = null;
+const dataLonga = (d) => `${DIA[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hm(d)}`;
+
+function ingresso(s, grande) {
+  const c = s.lutas.length ? '' : '<span class="suave">Card a anunciar</span>';
+  return `<a class="ing${grande ? ' grande' : ''}" href="#/show/${s.id}" aria-label="${esc(s.nome)}, ${dataLonga(s.ini)}"><div class="corpo"><span class="data">${dataLonga(s.ini)}</span><h2>${esc(s.nome)}</h2><span class="suave">${esc(s.local)}, ${esc(s.cidade)}</span>${c}</div>
+  <div class="stub">${grande ? '<div class="cont" id="cont" aria-label="Contagem regressiva"></div><span class="btn ouro" role="presentation" data-show="' + s.id + '" style="min-height:48px">Ver e reservar</span>' : `<span class="fd" style="font-size:1.5rem;color:var(--ouro)">${s.ini.getDate()} ${MES[s.ini.getMonth()]}</span><span class="suave">Toque para abrir</span>`}</div></a>`;
+}
+function faixaDias() {
+  const out = []; for (let i = 0; i < 16; i++) { const d = new Date(2026, 11, 6 + i), s = SHOWS.find((x) => x.ini.toDateString() === d.toDateString()); const inner = `<small>${DIA[d.getDay()].slice(0, 3)}</small><b>${d.getDate()}</b>`; out.push(s ? `<a class="tem" href="#/show/${s.id}" aria-label="${d.getDate()} de dezembro: ${esc(s.nome)}">${inner}</a>` : `<span aria-hidden="true">${inner}</span>`); }
+  return `<div class="dias" role="group" aria-label="Próximos dias">${out.join('')}</div>`;
+}
+function telaInicio() {
+  const s = SHOWS[0];
+  return `<div class="pilha"><h1>Programa da noite</h1>${ingresso(s, true)}
+  <div class="duas"><section aria-labelledby="h-d"><h2 id="h-d">Próximos dias</h2>${faixaDias()}
+    <div class="aviso" style="display:flex;gap:10px;align-items:center"><span style="color:var(--ouro)">${ico('presente', 26)}</span><p>Chegue até <b>${hm(RS.brindeAte(s))}</b> e ganhe uma <b>${esc(s.brinde.nome)}</b> (restam ${s.brinde.restam}).</p></div></section>
+  <section aria-labelledby="h-l"><h2 id="h-l">Ordem das lutas</h2><ol class="prog">${s.lutas.map((l) => `<li><div><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div><span class="suave">${esc(l[2])}</span></div></li>`).join('')}</ol></section></div>
+  <section aria-labelledby="h-p"><h2 id="h-p">Próximos shows</h2><div class="pilha">${SHOWS.slice(1).map((x) => ingresso(x)).join('')}</div></section></div>`;
+}
+function telaAgenda() {
+  const [ano, mes] = MESES[mesIdx], pri = new Date(ano, mes, 1).getDay(), tot = new Date(ano, mes + 1, 0).getDate();
+  const doMes = SHOWS.filter((s) => s.ini.getFullYear() === ano && s.ini.getMonth() === mes);
+  let cel = ''; for (let i = 0; i < pri; i++) cel += '<span aria-hidden="true"></span>';
+  for (let d = 1; d <= tot; d++) { const s = doMes.find((x) => x.ini.getDate() === d); cel += s ? `<button data-k="d-${d}" data-dia="${d}" aria-pressed="${diaSel === d}" aria-label="${d} de ${NOMES[mes]}: ${esc(s.nome)}">${d}</button>` : `<span>${d}</span>`; }
+  const lista = diaSel ? doMes.filter((s) => s.ini.getDate() === diaSel) : doMes;
+  return `<div class="pilha"><h1>Agenda</h1><div class="duas"><section aria-label="Calendário"><div class="mes"><button data-k="ant" data-mes="-1" aria-label="Mês anterior"${mesIdx === 0 ? ' disabled' : ''}>‹</button><h2 aria-live="polite">${NOMES[mes]} ${ano}</h2><button data-k="prox" data-mes="1" aria-label="Próximo mês"${mesIdx === MESES.length - 1 ? ' disabled' : ''}>›</button></div>
+  <div class="cal" style="margin-top:10px">${DIA.map((d) => `<div class="sem" aria-hidden="true">${d.slice(0, 3)}</div>`).join('')}${cel}</div><p class="suave" style="margin-top:8px;font-size:.85rem">Dias dourados têm show.</p></section>
+  <section aria-label="Shows do mês" class="pilha">${lista.length ? lista.map((s) => ingresso(s)).join('') : '<p class="vazio">Nenhum show neste mês.</p>'}${diaSel ? '<button class="btn sec" data-k="limpa" data-dia="0">Ver o mês inteiro</button>' : ''}</section></div></div>`;
+}
+function telaShow([id]) {
+  const s = show(id);
+  return `<div class="pilha"><h1>${esc(s.nome)}</h1><p class="suave">${dataLonga(s.ini)} · ${esc(s.local)}, ${esc(s.cidade)}</p><div class="duas">
+  <section><h2>Programa de lutas</h2>${s.lutas.length ? `<ol class="prog">${s.lutas.map((l) => `<li><div><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div><span class="suave">${esc(l[2])}</span></div></li>`).join('')}</ol>` : '<p class="vazio">O card ainda não foi anunciado.</p>'}</section>
+  <section><h2>Ingressos</h2><div class="linhas">${SETORES.map((x) => `<div><span><b>${x.nome}</b><br><span class="suave">${x.tipo === 'marcado' ? 'Lugar marcado' : 'Sem lugar marcado'}</span></span><span class="fd" style="font-size:1.4rem;color:var(--ouro)">${dinheiro(x.preco)}</span></div>`).join('')}</div>
+  <a class="btn ouro bloco" style="margin-top:14px;min-height:56px" href="#/reservar" data-show="${s.id}">Montar meu ingresso</a></section></div></div>`;
+}
+function previa(final) {
+  const s = show(R.show), x = setor(R.setor), pronto = x && RS.quantidade() > 0;
+  return `<div class="ing previa${pronto ? ' pronto' : ''}" role="group" aria-label="Prévia do seu ingresso"><div class="corpo"><span class="data">${dataLonga(s.ini)}</span><h2>${esc(s.nome)}</h2><span class="suave">${esc(s.local)}</span>
+  <p style="margin-top:6px">${x ? `<b>${x.nome}</b><br><span class="suave">${esc(RS.rotuloLugares()) || 'Escolha os lugares'}</span>` : '<span class="vazio">Escolha o setor para montar o ingresso.</span>'}</p></div>
+  <div class="stub"><span class="fd" style="font-size:1.7rem">${dinheiro(RS.total())}</span><div class="q" style="width:96px;height:96px">${RS.qr(final || 'previa' + R.setor)}</div><span class="suave" style="font-size:.8rem">${final ? 'Apresente na portaria' : 'O QR é liberado ao confirmar'}</span></div></div>`;
+}
+function telaReservar() {
+  if (R.etapa === 'voucher') return telaIngressos();
+  const s = show(R.show), x = setor(R.setor), qtd = RS.quantidade(), gratis = x && x.preco === 0;
+  const sec1 = `<section class="passo" aria-labelledby="s1"><h2 id="s1"><span class="n">1</span>Setor</h2><div class="pilha" role="radiogroup" aria-label="Setor" style="gap:8px">${SETORES.map((t) => `<button class="opcao" role="radio" aria-checked="${t.id === R.setor}" data-k="s-${t.id}" data-setor="${t.id}"><span class="radio"></span><span><b>${t.nome}</b><br><span class="suave">${t.tipo === 'marcado' ? 'Lugar marcado' : 'Sem lugar marcado, restam ' + t.restam}</span></span><span class="p">${dinheiro(t.preco)}</span></button>`).join('')}</div></section>`;
+  const sec2 = !x ? '' : `<section class="passo" aria-labelledby="s2"><h2 id="s2"><span class="n">2</span>${x.tipo === 'marcado' ? 'Lugares' : 'Quantidade'}</h2>${x.tipo === 'marcado'
+    ? `<div class="lugares" role="group" aria-label="Lugares do setor ${x.nome}">${RS.assentos(x.id).map((fl, i) => `<div class="fila"><b>Fila ${i + 1}</b>${fl.map((a) => `<button class="as" data-k="${a.id}" data-seat="${a.id}" aria-pressed="${R.seats.includes(a.id)}" aria-label="Fila ${a.f}, lugar ${a.a}${RS.ocupado(x.id, a.id) ? ', ocupado' : ''}"${RS.ocupado(x.id, a.id) ? ' disabled' : ''}>${a.a}</button>`).join('')}</div>`).join('')}</div><p class="suave" style="font-size:.85rem">Escolha até 4 lugares.</p>`
+    : `<div class="qtd"><button data-k="menos" data-qtd="-1" aria-label="Menos um ingresso">−</button><output aria-live="polite">${R.qtd}</output><button data-k="mais" data-qtd="1" aria-label="Mais um ingresso">+</button><span class="suave">${x.id === 'CT' ? 'até ' + x.max + ' por conta' : 'restam ' + x.restam}</span></div>`}</section>`;
+  const sec3 = !qtd ? '' : `<section class="passo" aria-labelledby="s3"><h2 id="s3"><span class="n">3</span>Pagamento</h2>${gratis ? '<div class="aviso ok">Ingresso gratuito: sem pagamento. A reserva vale até ' + hm(RS.prazo(s)) + '.</div>' : `<div class="pilha" role="radiogroup" aria-label="Forma de pagamento" style="gap:8px">
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'pix'}" data-k="pg-pix" data-pag="pix"><span class="radio"></span><span><b>Pix agora</b><br><span class="suave">Anexe o comprovante.</span></span></button>
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'local'}" data-k="pg-local" data-pag="local"><span class="radio"></span><span><b>Pagar na entrada</b><br><span class="suave">Vale até ${hm(RS.prazo(s))}.</span></span></button></div>
+    ${R.pag === 'pix' ? `<div class="pix"><div class="q">${RS.qr('pix' + RS.total())}</div><div class="copia">00020126580014br.gov.bcb.pix0136exemplo@ringside.com.br5204000053039865406${RS.total()}.005802BR6304ABCD</div><button class="btn sec" data-k="comp" data-comp="1">${ico('clipe', 20)} ${R.comprovante ? 'Comprovante anexado' : 'Anexar comprovante'}</button></div>` : ''}`}
+    <button class="btn ouro bloco" style="min-height:56px" data-k="fim" data-ir="confirmar"${!gratis && R.pag === 'pix' && !R.comprovante ? ' disabled' : ''}>${gratis || R.pag === 'local' ? 'Confirmar reserva' : 'Enviar comprovante'}</button></section>`;
+  return `<div class="pilha"><h1>Monte seu ingresso</h1><div class="reserva"><div class="pilha">${sec1}${sec2}${sec3}</div><div class="lateral">${previa()}</div></div></div>`;
+}
+function telaIngressos() {
+  if (R.etapa !== 'voucher') return `<div class="pilha"><h1>Ingressos</h1><div class="aviso">Você ainda não tem reservas. <a href="#/reservar">Montar um ingresso</a></div></div>`;
+  const s = show(R.show), pago = R.pag === 'local' ? 'Pagar na entrada' : R.pag === 'gratis' ? 'Cortesia' : 'Comprovante enviado, aguardando conferência';
+  return `<div class="pilha"><h1>Seu ingresso</h1>${previa(R.codigo)}<p class="codigo" style="text-align:center">${R.codigo}</p><p class="suave" style="text-align:center">${pago}</p>
+  <div class="aviso">Chegue até <b>${hm(RS.prazo(s))}</b> para manter o lugar. ${s.brinde ? `Até ${hm(RS.brindeAte(s))}: ${esc(s.brinde.nome)}.` : ''} No check-in você ganha um pacote de cartas.</div>
+  <button class="btn sec" data-k="zerar" data-zerar="1">Nova reserva (demonstração)</button></div>`;
+}
+RS.rotas({ inicio: telaInicio, agenda: telaAgenda, show: telaShow, reservar: telaReservar, ingressos: telaIngressos }, (nome) => {
+  const atual = nome === 'show' ? 'agenda' : nome;
+  $('#abas').innerHTML = NAV.map(([k, t, h]) => `<a href="${h}"${k === atual ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  if (foco) { const e = $(`[data-k="${foco}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); foco = null; }
+  if ($('#cont')) RS.tick(() => { const t = RS.contagem(SHOWS[0].ini), c = $('#cont'); if (c) c.innerHTML = [['d', 'dias'], ['h', 'horas'], ['m', 'min']].map(([k, n]) => `<div><b>${t[k]}</b><span>${n}</span></div>`).join(''); });
+});
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-k],[data-show]'); if (!t) return; const d = t.dataset;
+  if (d.show) { R.show = Number(d.show); return; }
+  foco = d.k;
+  if (d.mes) { mesIdx = Math.min(MESES.length - 1, Math.max(0, mesIdx + Number(d.mes))); diaSel = null; }
+  else if (d.dia !== undefined) diaSel = diaSel === Number(d.dia) ? null : Number(d.dia) || null;
+  else if (d.setor) RS.escolheSetor(d.setor);
+  else if (d.seat) RS.toggleSeat(d.seat);
+  else if (d.qtd) RS.mudaQtd(Number(d.qtd));
+  else if (d.pag) R.pag = d.pag;
+  else if (d.comp) R.comprovante = !R.comprovante;
+  else if (d.zerar) { RS.zerar(); location.hash = '#/'; return; }
+  else if (d.ir) { RS.confirmar(); location.hash = '#/ingressos'; return; }
+  else return;
+  RS.render();
+});
+</script>
+</body>
+</html>

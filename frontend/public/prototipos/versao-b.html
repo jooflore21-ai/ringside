@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versão B: Arena</title>
+<script src="comum.js"></script>
+<style>
+/* Versão B, Arena: cinematográfica, ilustração do ringue, menu em gaveta, agenda em pôsteres, mapa do ginásio. */
+body{padding-bottom:24px;background:radial-gradient(ellipse at 50% -10%,#3a1013 0,var(--bg) 55%) no-repeat,var(--bg)}
+header.topo{position:sticky;top:0;z-index:40;background:rgba(18,18,18,.92);border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:60px}
+.marca{font:800 1.6rem var(--ft);font-synthesis:none;text-transform:uppercase;letter-spacing:.06em;color:var(--texto);text-decoration:none;margin-right:auto;min-height:44px;display:inline-flex;align-items:center}
+.marca b{color:var(--cor-texto);font-weight:inherit}
+.nav-d{display:none;gap:4px}
+.nav-d a{color:var(--texto);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;font:600 1rem var(--fd);text-transform:uppercase;letter-spacing:.05em}
+.nav-d a[aria-current=page]{background:rgba(255,193,7,.14);color:var(--ouro)}
+.burger{width:48px;height:48px;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--linha)}
+.gaveta{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:flex;justify-content:flex-end}
+.gaveta[hidden]{display:none}
+.gaveta nav{width:min(320px,86vw);background:#181818;border-left:1px solid var(--linha);padding:12px;display:grid;align-content:start;gap:4px}
+.gaveta nav a{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-radius:12px;color:var(--texto);text-decoration:none;font:700 1.5rem var(--ft);text-transform:uppercase;font-synthesis:none}
+.gaveta nav a[aria-current=page]{background:rgba(255,193,7,.12);color:var(--ouro)}
+main{max-width:1240px;margin:0 auto;padding:0 12px 24px}main:focus{outline:none}
+.proto{font-size:.72rem;color:var(--suave);text-align:center;padding:6px 12px}
+.pilha{display:grid;gap:16px}.pilha>*{min-width:0}.duas>*,.reserva>*{min-width:0}
+/* herói com ilustração */
+.cena{position:relative;border-radius:20px;overflow:hidden;margin:0 -4px;min-height:540px;display:grid;align-items:end;border:1px solid rgba(211,47,47,.5)}
+.cena svg.arte{position:absolute;inset:0;width:100%;height:100%}
+.cena .txt{position:relative;padding:20px 16px;display:grid;gap:12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8) 45%)}
+.cena h1{font-size:clamp(2.6rem,12vw,5.4rem);line-height:.92;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.cena .quando{font:600 1.15rem var(--fd);text-transform:uppercase;letter-spacing:.04em}
+.cont{display:flex;gap:8px}
+.cont div{background:rgba(0,0,0,.55);border:1px solid var(--linha);border-radius:12px;min-width:64px;padding:8px 4px;text-align:center;backdrop-filter:blur(4px)}
+.cont b{display:block;font:700 1.7rem/1 var(--fd);font-synthesis:none;font-variant-numeric:tabular-nums}
+.cont span{font-size:.7rem;color:var(--suave);text-transform:uppercase;letter-spacing:.08em}
+.brinde{display:flex;gap:12px;align-items:center;border:1px dashed var(--ouro);border-radius:14px;padding:12px 14px;background:rgba(255,193,7,.08);margin-top:16px}
+.brinde b{color:var(--ouro)}
+h2{font-size:1.7rem;margin:8px 0 10px}
+/* pôsteres */
+.posters{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -12px;padding-inline:12px;-webkit-overflow-scrolling:touch}
+.poster{flex:0 0 74%;max-width:320px;scroll-snap-align:start;aspect-ratio:3/4;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#fff;position:relative;overflow:hidden;border:1px solid var(--linha)}
+.poster .n{font:700 6rem/.85 var(--fd);font-synthesis:none;font-variant-numeric:tabular-nums}
+.poster .m{font:700 1.3rem var(--fd);text-transform:uppercase;letter-spacing:.1em}
+.poster h3{font-size:1.8rem;margin-bottom:4px}
+.poster p{font-size:.92rem}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.7));pointer-events:none}
+.poster>*{position:relative;z-index:1}
+.p1{background:radial-gradient(circle at 80% 10%,#d32f2f,#3b0d0f 70%)}
+.p2{background:radial-gradient(circle at 20% 10%,#b8860b,#2a2008 70%)}
+.p3{background:radial-gradient(circle at 70% 0,#8e2b2b,#1a1a1a 70%)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap}
+.sel{min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:1px solid var(--linha);background:var(--papel)}
+.sel[aria-pressed=true]{border-color:var(--ouro);color:var(--ouro);background:rgba(255,193,7,.1)}
+.luta{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:14px;display:grid;gap:4px}
+.luta .vs{font:700 1.5rem/1.1 var(--ft);text-transform:uppercase;font-synthesis:none}
+.luta .vs i{font-style:normal;color:var(--cor-texto);padding:0 6px}
+/* reserva */
+svg.arena{width:100%;max-width:560px;margin:0 auto;display:block;background:#101010;border-radius:18px;border:1px solid var(--linha)}
+.setor{cursor:pointer}.setor rect.f{fill-opacity:.28;stroke-width:2;transition:fill-opacity .15s}
+.setor[aria-pressed=true] rect.f{fill-opacity:.85}
+.setor:hover rect.f{fill-opacity:.5}.setor:focus-visible{outline:none}.setor:focus-visible rect.f{stroke:#fff;stroke-width:4}
+.setor text{pointer-events:none;fill:#fff;font:700 12px var(--fd);text-anchor:middle;text-transform:uppercase}
+.setor[aria-pressed=true] text{fill:#111}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:2px solid var(--linha);display:inline-flex;align-items:center;gap:8px;background:var(--papel)}
+.chip[aria-pressed=true]{border-color:var(--ouro);background:rgba(255,193,7,.1)}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.painel{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:16px;display:grid;gap:12px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fila>b{width:56px;font:600 .85rem var(--fd);color:var(--suave);text-transform:uppercase}
+.as{width:44px;height:44px;border-radius:12px;border:2px solid #777;background:#222;font:700 .9rem var(--fd)}
+.as[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#111}
+.as:disabled{background:#2b1a1a;border-color:#3d2323;color:#777;cursor:not-allowed}
+.qtd{display:flex;align-items:center;gap:14px}
+.qtd button{width:52px;height:52px;border-radius:50%;border:2px solid var(--cor-texto);color:var(--cor-texto);font-size:1.6rem}
+.qtd output{font:700 2.2rem var(--fd);min-width:36px;text-align:center}
+.dock{position:sticky;bottom:12px;z-index:20;background:rgba(24,24,24,.95);border:1px solid var(--linha);border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.dock .tot{font:700 1.7rem/1 var(--fd);font-synthesis:none}.dock small{display:block;font:.8rem var(--fc);color:var(--suave)}
+.opcao{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--papel);border:2px solid var(--linha);border-radius:16px;padding:14px;min-height:64px}
+.opcao[aria-checked=true]{border-color:var(--ouro);background:rgba(255,193,7,.07)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #888;flex:0 0 22px;margin-top:2px}
+.opcao[aria-checked=true] .radio{border-color:var(--ouro);background:radial-gradient(var(--ouro) 45%,transparent 50%)}
+.pix{display:grid;gap:12px;justify-items:center;text-align:center;background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:16px}
+.pix .q{width:180px;height:180px}
+.copia{width:100%;word-break:break-all;font:.78rem/1.3 Consolas,monospace;background:#0b0b0b;border:1px solid var(--linha);border-radius:10px;padding:10px;text-align:left;color:var(--suave)}
+.voucher{max-width:440px;margin:0 auto;width:100%;border-radius:22px;overflow:hidden;border:1px solid rgba(211,47,47,.5);background:linear-gradient(180deg,#2a1214,#161616)}
+.voucher .cab{padding:18px 16px;background:radial-gradient(circle at 85% 0,rgba(211,47,47,.55),transparent 60%)}
+.voucher .cab h1{font-size:2.5rem}
+.voucher .corpo{padding:16px;display:grid;gap:12px}
+.voucher .q{width:190px;height:190px;margin:0 auto}
+.codigo{font:700 2.3rem var(--fd);letter-spacing:.14em;text-align:center}
+@media (min-width:600px){main{padding:0 24px 32px}.poster{flex-basis:calc(50% - 8px)}}
+@media (min-width:900px){
+ .nav-d{display:flex}.burger{display:none}
+ .cena{min-height:520px;margin:0}.cena .txt{padding:36px 40px;grid-template-columns:1.4fr 1fr;align-items:end;gap:24px}
+ .posters{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}.poster{max-width:none}
+ .reserva{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+ .lateral{position:sticky;top:80px}
+ .dock{bottom:16px}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in"><a class="marca" href="#/"><b>Ring</b>side</a><nav class="nav-d" id="nav-d" aria-label="Principal"></nav>
+<button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta"></button></div></header>
+<div class="gaveta" id="gaveta" hidden role="dialog" aria-modal="true" aria-label="Menu"><nav id="nav-g" aria-label="Principal (menu)"></nav></div>
+<p class="proto">Versão B · Arena · dados de exemplo, nada é gravado nem cobrado</p>
+<main id="conteudo" tabindex="-1"></main>
+<script>
+'use strict';
+const { R, SHOWS, SETORES, MES, DIA, dinheiro, hm, esc, setor, show, ico } = RS;
+const NAV = [['inicio', 'Início', '#/'], ['agenda', 'Agenda', '#/agenda'], ['reservar', 'Reservar', '#/reservar'], ['ingressos', 'Meus ingressos', '#/ingressos']];
+const dataLonga = (d) => `${DIA[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hm(d)}`;
+let filtro = 'Todas', foco = null;
+const $ = (s) => document.querySelector(s);
+const burger = document.getElementById('burger'), gaveta = document.getElementById('gaveta');
+burger.innerHTML = ico('menu', 26);
+const abre = (v) => { gaveta.hidden = !v; burger.setAttribute('aria-expanded', String(v)); burger.innerHTML = ico(v ? 'fechar' : 'menu', 26); if (v) gaveta.querySelector('a').focus(); else burger.focus(); };
+burger.addEventListener('click', () => abre(gaveta.hidden));
+gaveta.addEventListener('click', (e) => { if (e.target === gaveta || e.target.closest('a')) abre(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gaveta.hidden) abre(false); });
+
+const ARTE = `<svg class="arte" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="luz" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0c0e"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient></defs>
+<rect width="800" height="440" fill="url(#fundo)"/><g transform="translate(200,0)"><polygon points="90,0 140,0 260,300 60,300" fill="url(#luz)" opacity=".35"/><polygon points="260,0 310,0 350,300 150,300" fill="url(#luz)" opacity=".3"/><polygon points="-120,0 -80,0 40,300 -170,300" fill="url(#luz)" opacity=".22"/><polygon points="470,0 510,0 570,300 400,300" fill="url(#luz)" opacity=".22"/>
+<g fill="#000" opacity=".85">${Array.from({ length: 68 }, (_, i) => `<circle cx="${i * 12 - 206}" cy="${232 + (i % 3) * 8}" r="${7 + (i % 4)}"/>`).join('')}</g>
+<polygon points="70,150 330,150 380,225 20,225" fill="#2d2d2d" stroke="#555"/><g stroke-width="3" fill="none"><path d="M82,112 L318,112" stroke="#d32f2f"/><path d="M76,128 L324,128" stroke="#fff"/><path d="M70,144 L330,144" stroke="#ffc107"/></g><g stroke="#888" stroke-width="5"><path d="M82,98 V150M318,98 V150M70,103 V152M330,103 V152"/></g></g></svg>`;
+
+function posterShow(s, i) {
+  return `<a class="poster p${i + 1}" href="#/show/${s.id}" aria-label="${esc(s.nome)}, ${dataLonga(s.ini)}"><div><div class="n">${s.ini.getDate()}</div><div class="m">${MES[s.ini.getMonth()]} ${s.ini.getFullYear()}</div></div><div><h3>${esc(s.nome)}</h3><p>${hm(s.ini)} · ${esc(s.local)}<br>${esc(s.cidade)}${s.lutas.length ? '' : ' · card a anunciar'}</p></div></a>`;
+}
+function telaInicio() {
+  const s = SHOWS[0], b = s.brinde;
+  return `<div class="pilha"><section class="cena" aria-labelledby="h-her">${ARTE}<div class="txt"><div class="pilha" style="gap:10px"><h1 id="h-her">${esc(s.nome)}</h1><p class="quando">${dataLonga(s.ini)}<br>${esc(s.local)}, ${esc(s.cidade)}</p></div>
+  <div class="pilha" style="gap:12px"><div class="cont" id="cont" aria-label="Contagem regressiva"></div><a class="btn ouro bloco" href="#/reservar" data-show="${s.id}" style="min-height:56px;font-size:1.2rem">Reservar meu lugar</a></div></div></section>
+  <div class="brinde" style="margin-top:0"><span style="color:var(--ouro)">${ico('presente', 30)}</span><p>Chegue até <b>${hm(RS.brindeAte(s))}</b> e ganhe uma <b>${esc(b.nome)}</b> <span class="suave">(restam ${b.restam})</span></p></div>
+  <section aria-labelledby="h-pos"><h2 id="h-pos">Próximos shows</h2><div class="posters">${SHOWS.map(posterShow).join('')}</div></section>
+  <section aria-labelledby="h-luta"><h2 id="h-luta">Quem luta na noite</h2><div class="pilha">${s.lutas.map((l) => `<div class="luta"><span class="suave">${esc(l[2])}</span><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div></div>`).join('')}</div></section></div>`;
+}
+function telaAgenda() {
+  const cidades = ['Todas', ...new Set(SHOWS.map((s) => s.cidade))];
+  return `<div class="pilha"><h1 style="font-size:clamp(2.6rem,10vw,4.5rem);margin-top:16px">Agenda</h1>
+  <div class="filtros" role="group" aria-label="Filtrar por cidade">${cidades.map((c) => `<button class="sel" data-k="f-${c}" data-filtro="${c}" aria-pressed="${c === filtro}">${c}</button>`).join('')}</div>
+  <div class="posters">${SHOWS.filter((s) => filtro === 'Todas' || s.cidade === filtro).map(posterShow).join('')}</div></div>`;
+}
+function telaShow([id]) {
+  const s = show(id);
+  return `<div class="pilha" style="margin-top:16px"><h1 style="font-size:clamp(2.6rem,11vw,5rem)">${esc(s.nome)}</h1><p class="suave">${dataLonga(s.ini)} · ${esc(s.local)}, ${esc(s.cidade)}</p>
+  <h2>Card de lutas</h2>${s.lutas.length ? s.lutas.map((l) => `<div class="luta"><span class="suave">${esc(l[2])}</span><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div></div>`).join('') : '<p class="suave">O card ainda não foi anunciado.</p>'}
+  <h2>Ingressos</h2><div class="chips">${SETORES.map((x) => `<span class="chip"><i style="background:${x.cor}"></i>${x.nome} · ${dinheiro(x.preco)}</span>`).join('')}</div>
+  <a class="btn ouro bloco" href="#/reservar" data-show="${s.id}" style="min-height:56px">Reservar</a></div>`;
+}
+const SETORES_SVG = { RN: [[96, 62, 168, 46], [96, 192, 168, 46], [44, 62, 48, 176], [268, 62, 48, 176]], CD: [[44, 6, 272, 50]], AR: [[44, 244, 196, 50]], CT: [[244, 244, 72, 50]] };
+function mapa() {
+  return `<svg class="arena" viewBox="0 0 360 300" role="group" aria-label="Mapa do ginásio"><rect x="150" y="125" width="60" height="50" fill="#2d2d2d" stroke="#888" rx="4"/><text x="180" y="154" text-anchor="middle" fill="#bbb" font-size="10" style="font-family:var(--fd);text-transform:uppercase">Ringue</text>
+  ${SETORES.map((x) => `<g class="setor" role="button" tabindex="0" data-k="m-${x.id}" data-setor="${x.id}" aria-pressed="${x.id === R.setor}" aria-label="${x.nome}, ${dinheiro(x.preco)}">${SETORES_SVG[x.id].map(([a, b, c, d], i) => `<rect class="f" x="${a}" y="${b}" width="${c}" height="${d}" rx="10" fill="${x.cor}" stroke="${x.cor}"/>${i === 0 ? `<text x="${a + c / 2}" y="${b + d / 2 + 4}">${x.nome}</text>` : ''}`).join('')}</g>`).join('')}</svg>`;
+}
+function painelLugares() {
+  const x = setor(R.setor);
+  if (!x) return '<div class="painel"><p class="suave">Toque num setor do mapa para ver os lugares.</p></div>';
+  if (x.tipo === 'livre') return `<div class="painel"><h3>${x.nome}</h3><p class="suave">Sem lugar marcado. ${x.id === 'CT' ? `Até ${x.max} por conta.` : `Restam ${x.restam}.`}</p><div class="qtd"><button data-k="menos" data-qtd="-1" aria-label="Menos um ingresso">−</button><output aria-live="polite">${R.qtd}</output><button data-k="mais" data-qtd="1" aria-label="Mais um ingresso">+</button></div></div>`;
+  return `<div class="painel" role="group" aria-label="Lugares do setor ${x.nome}"><h3>${x.nome} · escolha até 4</h3>${RS.assentos(x.id).map((fl, i) => `<div class="fila"><b>Fila ${i + 1}</b>${fl.map((a) => `<button class="as" data-k="${a.id}" data-seat="${a.id}" aria-pressed="${R.seats.includes(a.id)}" aria-label="Fila ${a.f}, lugar ${a.a}${RS.ocupado(x.id, a.id) ? ', ocupado' : ''}"${RS.ocupado(x.id, a.id) ? ' disabled' : ''}>${a.a}</button>`).join('')}</div>`).join('')}</div>`;
+}
+function dock(esq, dir) { return `<div class="dock"><div><span class="tot">${dinheiro(RS.total())}</span><small>${RS.quantidade()} ingresso${RS.quantidade() === 1 ? '' : 's'}</small></div><div class="linha" style="display:flex;gap:8px">${esq}${dir}</div></div>`; }
+function telaReservar() {
+  if (R.etapa === 'voucher') return telaIngressos();
+  const s = show(R.show), x = setor(R.setor);
+  if (R.etapa === 'lugar') return `<div class="pilha" style="margin-top:16px"><h1 style="font-size:clamp(2.4rem,9vw,4rem)">Escolha o lugar</h1><p class="suave">${esc(s.nome)} · ${dataLonga(s.ini)}</p>
+    <div class="reserva"><div class="pilha">${mapa()}<div class="chips" role="group" aria-label="Setores">${SETORES.map((t) => `<button class="chip" data-k="c-${t.id}" data-setor="${t.id}" aria-pressed="${t.id === R.setor}"><i style="background:${t.cor}"></i>${t.nome} · ${dinheiro(t.preco)}</button>`).join('')}</div></div>
+    <div class="pilha lateral">${painelLugares()}</div></div>${dock('', `<button class="btn ouro" data-k="ir" data-ir="resumo"${RS.quantidade() ? '' : ' disabled'}>Continuar</button>`)}</div>`;
+  const gratis = x.preco === 0;
+  return `<div class="pilha" style="margin-top:16px"><h1 style="font-size:clamp(2.4rem,9vw,4rem)">Pagamento</h1>
+  <div class="painel"><b>${esc(s.nome)}</b><span class="suave">${x.nome} · ${esc(RS.rotuloLugares())}</span><span class="suave">Reserva vale até ${hm(RS.prazo(s))}</span></div>
+  ${gratis ? '<div class="aviso ok">Ingresso gratuito: sem pagamento.</div>' : `<div class="pilha" role="radiogroup" aria-label="Forma de pagamento">
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'pix'}" data-k="pg-pix" data-pag="pix"><span class="radio"></span><span><b>Pix agora</b><br><span class="suave">Pague e anexe o comprovante.</span></span></button>
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'local'}" data-k="pg-local" data-pag="local"><span class="radio"></span><span><b>Pagar na entrada</b><br><span class="suave">O lugar é liberado depois de ${hm(RS.prazo(s))}.</span></span></button></div>
+  ${R.pag === 'pix' ? `<div class="pix"><div class="q">${RS.qr('pix' + RS.total())}</div><div class="copia">00020126580014br.gov.bcb.pix0136exemplo@ringside.com.br5204000053039865406${RS.total()}.005802BR6304ABCD</div>
+  <button class="btn sec" data-k="comp" data-comp="1">${ico('clipe', 20)} ${R.comprovante ? 'Comprovante anexado' : 'Anexar comprovante'}</button></div>` : ''}`}
+  ${dock(`<button class="btn sec" data-k="voltar" data-ir="lugar">Voltar</button>`, `<button class="btn ouro" data-k="fim" data-ir="confirmar"${!gratis && R.pag === 'pix' && !R.comprovante ? ' disabled' : ''}>Confirmar</button>`)}</div>`;
+}
+function telaIngressos() {
+  if (R.etapa !== 'voucher') return `<div class="pilha" style="margin-top:16px"><h1>Meus ingressos</h1><div class="aviso">Você ainda não tem reservas. <a href="#/reservar">Reservar agora</a></div></div>`;
+  const s = show(R.show), x = setor(R.setor), pago = R.pag === 'local' ? 'Pagar na entrada' : R.pag === 'gratis' ? 'Cortesia' : 'Comprovante enviado';
+  return `<div class="pilha" style="margin-top:16px"><article class="voucher" aria-label="Voucher"><div class="cab"><h1>${esc(s.nome)}</h1><p>${dataLonga(s.ini)}<br>${esc(s.local)}</p></div>
+  <div class="corpo"><div class="q">${RS.qr(R.codigo)}</div><p class="codigo">${R.codigo}</p><p><b>${x.nome}</b> · ${esc(RS.rotuloLugares())}<br><span class="suave">${pago}</span></p>
+  <div class="brinde" style="margin:0"><span style="color:var(--ouro)">${ico('pino', 26)}</span><p>Chegue até <b>${hm(RS.prazo(s))}</b>. ${s.brinde ? `Até ${hm(RS.brindeAte(s))}: ${esc(s.brinde.nome)}.` : ''}</p></div>
+  <p class="suave" style="font-size:.9rem">No check-in você ganha um pacote de cartas.</p><button class="btn sec bloco" data-k="zerar" data-zerar="1">Nova reserva (demonstração)</button></div></article></div>`;
+}
+RS.rotas({ inicio: telaInicio, agenda: telaAgenda, show: telaShow, reservar: telaReservar, ingressos: telaIngressos }, (nome) => {
+  const atual = nome === 'show' ? 'agenda' : nome;
+  const l = ([k, t, h]) => `<a href="${h}"${k === atual ? ' aria-current="page"' : ''}>${t}</a>`;
+  $('#nav-d').innerHTML = NAV.map(l).join(''); $('#nav-g').innerHTML = NAV.map(l).join('');
+  if (foco) { const e = $(`[data-k="${foco}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); foco = null; }
+  if ($('#cont')) RS.tick(() => { const t = RS.contagem(SHOWS[0].ini); const c = $('#cont'); if (c) c.innerHTML = [['d', 'dias'], ['h', 'horas'], ['m', 'min'], ['s', 'seg']].map(([k, n]) => `<div><b>${t[k]}</b><span>${n}</span></div>`).join(''); });
+});
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-k],[data-show]'); if (!t) return; const d = t.dataset;
+  if (d.show) { R.show = Number(d.show); return; }
+  foco = d.k;
+  if (d.filtro) filtro = d.filtro;
+  else if (d.setor) RS.escolheSetor(d.setor);
+  else if (d.seat) RS.toggleSeat(d.seat);
+  else if (d.qtd) RS.mudaQtd(Number(d.qtd));
+  else if (d.pag) R.pag = d.pag;
+  else if (d.comp) R.comprovante = !R.comprovante;
+  else if (d.zerar) { RS.zerar(); location.hash = '#/'; return; }
+  else if (d.ir) { if (d.ir === 'confirmar') { RS.confirmar(); location.hash = '#/ingressos'; } else R.etapa = d.ir; }
+  else return;
+  RS.render();
+});
+document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('g[role=button]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+</script>
+</body>
+</html>

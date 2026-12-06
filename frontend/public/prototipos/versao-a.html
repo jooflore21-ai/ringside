@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versão A: Cartaz</title>
+<script src="comum.js"></script>
+<style>
+/* Versão A, Cartaz: tipografia gigante, blocos chapados, listas grandes. Menu inferior no celular. */
+body{padding-bottom:72px}
+header.topo{position:sticky;top:0;z-index:30;background:#000;border-bottom:2px solid var(--cor)}
+.topo-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px}
+.marca{font:800 1.7rem var(--ft);font-synthesis:none;text-transform:uppercase;color:var(--cor-texto);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;margin-right:auto}
+.nav-d{display:none;gap:4px}
+.nav-d a,.nav-m a{color:var(--texto);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px}
+.nav-d a{font:700 1.1rem var(--fd);text-transform:uppercase;letter-spacing:.04em}
+.nav-d a[aria-current=page]{color:var(--ouro);box-shadow:inset 0 -3px var(--ouro)}
+nav.nav-m{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#000;border-top:2px solid var(--cor);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav-m a{flex:1;flex-direction:column;gap:2px;font:600 .75rem var(--fd);text-transform:uppercase;min-height:56px;color:var(--suave);padding:0 2px}
+.nav-m a[aria-current=page]{color:var(--ouro)}
+main{max-width:1240px;margin:0 auto;padding:16px 12px 24px}main:focus{outline:none}
+.proto{font-size:.72rem;color:var(--suave);text-align:center;padding:6px 12px 0}
+.pilha{display:grid;gap:16px}.pilha>*{min-width:0}.duas>*,.reserva>*{min-width:0}
+/* herói chapado */
+.heroi{background:var(--cor);color:#fff;margin:-16px -12px 0;padding:22px 16px 26px;display:grid;gap:18px}
+.heroi h1{font-size:clamp(3.4rem,18vw,9rem);line-height:.86;letter-spacing:-.01em}
+.heroi .quando{font:700 1.5rem var(--fd);text-transform:uppercase;font-synthesis:none}
+.heroi .onde{font-size:1.05rem}
+.cont{display:flex;gap:0;border-top:2px solid #fff;border-bottom:2px solid #fff}
+.cont div{flex:1;text-align:center;padding:8px 0;border-right:2px solid #fff}.cont div:last-child{border:0}
+.cont b{display:block;font:700 2.4rem/1 var(--fd);font-synthesis:none;font-variant-numeric:tabular-nums}
+.cont span{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}
+.brinde{background:#000;color:var(--ouro);margin:0 -12px;padding:14px 16px;display:flex;gap:12px;align-items:center;font:600 1.05rem var(--fd);font-synthesis:none}
+.brinde b{text-transform:uppercase}
+h2{font-size:2rem;margin-bottom:6px}
+/* listas grandes */
+.lin{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha);text-decoration:none;color:inherit;min-height:76px}
+.lin .dia{font:700 3rem/1 var(--fd);color:var(--ouro);text-align:center;font-synthesis:none}
+.lin .dia small{display:block;font-size:.95rem;text-transform:uppercase;color:var(--texto);letter-spacing:.08em}
+.lin h3{font-size:1.7rem}
+.lin .seta{color:var(--ouro)}
+.luta{padding:12px 0;border-bottom:1px solid var(--linha)}
+.luta .vs{font:700 1.9rem/1.05 var(--ft);text-transform:uppercase;font-synthesis:none}
+.luta .vs i{font-style:normal;color:var(--cor-texto);padding:0 8px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.sel{min-height:44px;min-width:44px;padding:0 16px;border:2px solid var(--linha);font:700 1rem var(--fd);text-transform:uppercase;border-radius:0}
+.sel[aria-pressed=true]{background:var(--ouro);color:#111;border-color:var(--ouro)}
+/* reserva */
+ol.passos{list-style:none;display:flex;gap:0;margin:4px 0 8px}
+ol.passos li{flex:1;font:700 1rem var(--fd);text-transform:uppercase;color:var(--suave);padding:8px 0;border-bottom:4px solid var(--linha);text-align:center}
+ol.passos li[aria-current=step]{color:var(--texto);border-color:var(--cor)}
+ol.passos li.feito{color:var(--ouro);border-color:var(--ouro)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:104px;padding:12px;text-align:left;color:#111;display:grid;align-content:space-between;gap:6px;border:3px solid transparent}
+.tile h3{font-size:1.5rem}.tile .p{font:700 1.3rem var(--fd);font-synthesis:none}.tile small{font-size:.82rem}
+.tile[aria-pressed=true]{border-color:#fff;outline:3px solid var(--bg);box-shadow:0 0 0 6px #fff}
+.fila{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.fila>b{width:52px;font:700 1rem var(--fd);color:var(--suave);text-transform:uppercase}
+.lugares{overflow-x:auto;padding:4px}
+.as{width:44px;height:44px;flex:0 0 44px;border:2px solid #888;font:700 .95rem var(--fd);background:#202020}
+.as[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#111}
+.as:disabled{background:repeating-linear-gradient(45deg,#2b1a1a,#2b1a1a 4px,#3a2020 4px,#3a2020 8px);border-color:#4a2a2a;color:#777;cursor:not-allowed}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--suave)}
+.legenda i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:2px solid #888}
+.qtd{display:flex;align-items:center;gap:14px}
+.qtd button{width:52px;height:52px;border:3px solid var(--ouro);color:var(--ouro);font:700 1.8rem var(--fd)}
+.qtd output{font:700 2.4rem var(--fd);min-width:40px;text-align:center}
+.barra{position:sticky;bottom:64px;z-index:20;background:#000;border-top:3px solid var(--ouro);margin:8px -12px 0;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barra .tot{font:700 1.9rem/1 var(--fd);font-synthesis:none}.barra small{display:block;font:400 .8rem var(--fc);color:var(--suave)}
+.opcao{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:3px solid var(--linha);padding:14px;min-height:64px}
+.opcao[aria-checked=true]{border-color:var(--ouro);background:rgba(255,193,7,.07)}
+.radio{width:22px;height:22px;border-radius:50%;border:3px solid #888;flex:0 0 22px;margin-top:2px}
+.opcao[aria-checked=true] .radio{border-color:var(--ouro);background:radial-gradient(var(--ouro) 45%,transparent 50%)}
+.pix{display:grid;gap:12px;justify-items:center;text-align:center;border:3px solid var(--linha);padding:16px}
+.pix .q{width:190px;height:190px}
+.copia{width:100%;word-break:break-all;font:.78rem/1.3 Consolas,monospace;background:#0b0b0b;border:1px solid var(--linha);padding:10px;text-align:left;color:var(--suave)}
+/* voucher */
+.voucher{background:#000;border:4px solid var(--cor);max-width:440px;margin:0 auto;width:100%}
+.voucher .topv{background:var(--cor);padding:14px 16px}.voucher .topv h1{font-size:2.6rem}
+.voucher .corpo{padding:16px;display:grid;gap:12px}
+.voucher .q{width:190px;height:190px;margin:0 auto}
+.codigo{font:700 2.4rem var(--fd);letter-spacing:.12em;text-align:center}
+@media (min-width:600px){main{padding:24px 24px 32px}.heroi{margin:-24px -24px 0}.brinde{margin:0 -24px}.barra{margin:8px -24px 0}}
+@media (min-width:900px){
+ body{padding-bottom:0}nav.nav-m{display:none}.nav-d{display:flex}
+ .heroi{grid-template-columns:1.5fr 1fr;align-items:end;padding:40px 32px;gap:32px}
+ .heroi h1{font-size:clamp(5rem,9vw,9rem)}
+ .duas{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+ .tiles{grid-template-columns:repeat(4,1fr)}
+ .barra{bottom:0}
+ .reserva{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:start}
+ .lateral{position:sticky;top:76px}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in"><a class="marca" href="#/">Ringside</a><nav class="nav-d" id="nav-d" aria-label="Principal"></nav></div></header>
+<p class="proto">Versão A · Cartaz · dados de exemplo, nada é gravado nem cobrado</p>
+<main id="conteudo" tabindex="-1"></main>
+<nav class="nav-m" id="nav-m" aria-label="Principal"></nav>
+<script>
+'use strict';
+const { R, SHOWS, SETORES, MES, DIA, dinheiro, hm, esc, setor, show, ico } = RS;
+const NAV = [['inicio', 'Início', '#/'], ['agenda', 'Agenda', '#/agenda'], ['reservar', 'Reservar', '#/reservar'], ['ingressos', 'Ingressos', '#/ingressos']];
+const dataLonga = (d) => `${DIA[d.getDay()]}, ${d.getDate()} de ${['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][d.getMonth()]} · ${hm(d)}`;
+let filtro = 'Todas', foco = null;
+
+function linhaShow(s) {
+  return `<a class="lin" href="#/show/${s.id}"><div class="dia">${s.ini.getDate()}<small>${MES[s.ini.getMonth()]}</small></div><div><h3>${esc(s.nome)}</h3><span class="suave">${hm(s.ini)} · ${esc(s.local)}, ${esc(s.cidade)}</span>${s.lutas.length ? '' : '<br><span style="color:var(--ouro)">Card a anunciar</span>'}</div><span class="seta" aria-hidden="true">${ico('agenda', 22)}</span></a>`;
+}
+function telaInicio() {
+  const s = SHOWS[0], b = s.brinde;
+  return `<div class="pilha"><section class="heroi" aria-labelledby="h-her">
+    <div><h1 id="h-her">${esc(s.nome)}</h1></div>
+    <div class="pilha" style="gap:14px"><p class="quando">${dataLonga(s.ini)}</p><p class="onde">${esc(s.local)}, ${esc(s.cidade)}</p>
+    <div class="cont" aria-label="Contagem regressiva" id="cont"></div>
+    <a class="btn ouro bloco" href="#/reservar" data-show="${s.id}" style="min-height:56px;font-size:1.25rem">Reservar meu lugar</a></div></section>
+  <div class="brinde">${ico('presente', 28)}<span>Chegue até <b>${hm(RS.brindeAte(s))}</b> e ganhe uma <b>${esc(b.nome)}</b> · restam ${b.restam}</span></div>
+  <div class="duas"><section aria-labelledby="h-prox"><h2 id="h-prox">Próximos shows</h2>${SHOWS.map(linhaShow).join('')}</section>
+  <section aria-labelledby="h-card"><h2 id="h-card">Quem luta na noite</h2>${s.lutas.map((l) => `<div class="luta"><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div><span class="suave">${esc(l[2])}</span></div>`).join('')}</section></div></div>`;
+}
+function telaAgenda() {
+  const cidades = ['Todas', ...new Set(SHOWS.map((s) => s.cidade))];
+  return `<div class="pilha"><h1 style="font-size:clamp(3rem,12vw,6rem)">Agenda</h1>
+  <div class="filtros" role="group" aria-label="Filtrar por cidade">${cidades.map((c) => `<button class="sel" data-k="f-${c}" data-filtro="${c}" aria-pressed="${c === filtro}">${c}</button>`).join('')}</div>
+  <div>${SHOWS.filter((s) => filtro === 'Todas' || s.cidade === filtro).map(linhaShow).join('')}</div></div>`;
+}
+function telaShow([id]) {
+  const s = show(id);
+  return `<div class="pilha"><h1 style="font-size:clamp(3rem,13vw,7rem);line-height:.9">${esc(s.nome)}</h1><p class="suave" style="font-size:1.1rem">${dataLonga(s.ini)}<br>${esc(s.local)}, ${esc(s.cidade)}</p>
+  <div class="duas"><section><h2>Card de lutas</h2>${s.lutas.length ? s.lutas.map((l, i) => `<div class="luta"><span class="fd" style="color:var(--ouro)">Luta ${i + 1}</span><div class="vs">${esc(l[0])}<i>×</i>${esc(l[1])}</div><span class="suave">${esc(l[2])}</span></div>`).join('') : '<p class="suave">O card ainda não foi anunciado.</p>'}</section>
+  <section><h2>Ingressos</h2>${SETORES.map((x) => `<div class="lin" style="grid-template-columns:1fr auto"><div><h3>${x.nome}</h3><span class="suave">${x.tipo === 'marcado' ? 'Lugar marcado no mapa' : `Sem lugar marcado · restam ${x.restam}`}</span></div><span class="fd" style="font-size:1.6rem;color:var(--ouro)">${dinheiro(x.preco)}</span></div>`).join('')}
+  <a class="btn ouro bloco" style="margin-top:14px;min-height:56px;font-size:1.2rem" href="#/reservar" data-show="${s.id}">Reservar</a></section></div></div>`;
+}
+const passos = (n) => `<ol class="passos" aria-label="Etapas">${['Lugar', 'Resumo', 'Pagar'].map((t, i) => `<li${i === n ? ' aria-current="step"' : ''}${i < n ? ' class="feito"' : ''}>${i + 1} ${t}</li>`).join('')}</ol>`;
+function resumoLateral() {
+  const s = show(R.show), x = setor(R.setor);
+  return `<aside class="lateral pilha" aria-label="Seu pedido"><h2>Seu pedido</h2><p><b>${esc(s.nome)}</b><br><span class="suave">${dataLonga(s.ini)}</span></p>${x ? `<p><b>${x.nome}</b><br><span class="suave">${RS.rotuloLugares() || 'Escolha seus lugares'}</span></p>` : '<p class="suave">Escolha um setor.</p>'}<p class="fd" style="font-size:2rem">${dinheiro(RS.total())}</p></aside>`;
+}
+function telaReservar() {
+  if (R.etapa === 'voucher') return telaIngressos();
+  const s = show(R.show), x = setor(R.setor);
+  if (R.etapa === 'lugar') {
+    const lug = x && x.tipo === 'marcado'
+      ? `<div class="lugares" role="group" aria-label="Lugares do setor ${x.nome}"><p class="suave" style="margin-bottom:8px">Palco do ringue ↑</p>${RS.assentos(x.id).map((fl, i) => `<div class="fila"><b>Fila ${i + 1}</b>${fl.map((a) => `<button class="as" data-k="${a.id}" data-seat="${a.id}" aria-pressed="${R.seats.includes(a.id)}" aria-label="Fila ${a.f}, lugar ${a.a}${RS.ocupado(x.id, a.id) ? ', ocupado' : ''}"${RS.ocupado(x.id, a.id) ? ' disabled' : ''}>${a.a}</button>`).join('')}</div>`).join('')}</div>
+        <div class="legenda"><span><i></i>Livre</span><span><i style="background:var(--ouro);border-color:var(--ouro)"></i>Escolhido</span><span><i style="background:#3a2020;border-color:#4a2a2a"></i>Ocupado</span></div>`
+      : x ? `<div class="qtd"><button data-k="menos" data-qtd="-1" aria-label="Menos um ingresso">−</button><output aria-live="polite">${R.qtd}</output><button data-k="mais" data-qtd="1" aria-label="Mais um ingresso">+</button><span class="suave">${x.nome === 'Cortesia' ? `até ${x.max} por conta` : `restam ${x.restam}`}</span></div>` : '';
+    return `<div class="reserva"><div class="pilha"><h1 style="font-size:clamp(2.6rem,10vw,5rem)">Reservar</h1><p class="suave">${esc(s.nome)}</p>${passos(0)}
+    <div class="tiles" role="group" aria-label="Setor">${SETORES.map((t) => `<button class="tile" data-k="s-${t.id}" data-setor="${t.id}" style="background:${t.cor}" aria-pressed="${t.id === R.setor}"><h3>${t.nome}</h3><span class="p">${dinheiro(t.preco)}</span><small>${t.tipo === 'marcado' ? 'Lugar marcado' : 'Sem lugar marcado'}</small></button>`).join('')}</div>
+    ${lug}
+    <div class="barra"><div><span class="tot">${dinheiro(RS.total())}</span><small>${RS.quantidade()} ingresso${RS.quantidade() === 1 ? '' : 's'}</small></div><button class="btn ouro" data-k="ir-resumo" data-ir="resumo"${RS.quantidade() ? '' : ' disabled'}>Continuar</button></div></div>${resumoLateral()}</div>`;
+  }
+  if (R.etapa === 'resumo') {
+    const gratis = x.preco === 0;
+    return `<div class="reserva"><div class="pilha"><h1 style="font-size:clamp(2.6rem,10vw,5rem)">Resumo</h1>${passos(1)}
+    <div class="pilha" role="radiogroup" aria-label="Forma de pagamento">${gratis ? '<div class="aviso ok">Ingresso gratuito: sem pagamento. A reserva vale até o prazo de chegada.</div>' : `
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'pix'}" data-k="pg-pix" data-pag="pix"><span class="radio"></span><span><b>Pix agora</b><br><span class="suave">Anexe o comprovante e a equipe confere.</span></span></button>
+    <button class="opcao" role="radio" aria-checked="${R.pag === 'local'}" data-k="pg-local" data-pag="local"><span class="radio"></span><span><b>Pagar na entrada</b><br><span class="suave">Sua reserva vale até ${hm(RS.prazo(s))}. Depois, o lugar é liberado.</span></span></button>`}</div>
+    <div class="barra"><button class="btn sec" data-k="voltar" data-ir="lugar">Voltar</button><button class="btn ouro" data-k="ir-pagar" data-ir="${gratis ? 'confirmar' : 'pagar'}">${gratis ? 'Confirmar reserva' : R.pag === 'pix' ? 'Ir para o Pix' : 'Confirmar reserva'}</button></div></div>${resumoLateral()}</div>`;
+  }
+  return `<div class="reserva"><div class="pilha"><h1 style="font-size:clamp(2.6rem,10vw,5rem)">Pix</h1>${passos(2)}
+  <div class="pix"><b class="fd" style="font-size:1.8rem">${dinheiro(RS.total())}</b><div class="q">${RS.qr('pix' + RS.total())}</div><div class="copia">00020126580014br.gov.bcb.pix0136exemplo@ringside.com.br5204000053039865406${RS.total()}.005802BR6304ABCD</div><button class="btn sec" data-k="copiar" data-copiar="1">Copiar código</button></div>
+  <button class="opcao" role="checkbox" aria-checked="${R.comprovante}" data-k="comp" data-comp="1"><span style="color:var(--ouro)">${ico('clipe', 26)}</span><span><b>${R.comprovante ? 'Comprovante anexado' : 'Anexar comprovante'}</b><br><span class="suave">Foto ou PDF (simulado neste protótipo)</span></span></button>
+  <div class="barra"><button class="btn sec" data-k="voltar" data-ir="resumo">Voltar</button><button class="btn ouro" data-k="enviar" data-ir="confirmar"${R.comprovante ? '' : ' disabled'}>Enviar comprovante</button></div></div>${resumoLateral()}</div>`;
+}
+function telaIngressos() {
+  if (R.etapa !== 'voucher') return `<div class="pilha"><h1>Ingressos</h1><div class="aviso">Você ainda não tem reservas. <a href="#/reservar">Reservar agora</a></div></div>`;
+  const s = show(R.show), x = setor(R.setor), pago = R.pag === 'local' ? 'Pagar na entrada' : R.pag === 'gratis' ? 'Cortesia' : 'Comprovante enviado, aguardando conferência';
+  return `<div class="pilha"><article class="voucher" aria-label="Voucher"><div class="topv"><h1>${esc(s.nome)}</h1><p>${dataLonga(s.ini)}</p></div>
+  <div class="corpo"><div class="q">${RS.qr(R.codigo)}</div><p class="codigo">${R.codigo}</p>
+  <p><b>${x.nome}</b> · ${esc(RS.rotuloLugares())}<br><span class="suave">${pago}</span></p>
+  <div class="aviso">Chegue até <b>${hm(RS.prazo(s))}</b> para manter o lugar. ${s.brinde ? `Até ${hm(RS.brindeAte(s))}: ${esc(s.brinde.nome)}.` : ''}</div>
+  <p class="suave" style="font-size:.9rem">No check-in você ganha um pacote de cartas dos lutadores da noite.</p>
+  <button class="btn sec bloco" data-k="zerar" data-zerar="1">Nova reserva (demonstração)</button></div></article></div>`;
+}
+RS.rotas({ inicio: telaInicio, agenda: telaAgenda, show: telaShow, reservar: telaReservar, ingressos: telaIngressos }, (nome) => {
+  const atual = nome === 'show' ? 'agenda' : nome;
+  const l = ([k, t, h], m) => `<a href="${h}"${k === atual ? ' aria-current="page"' : ''}>${m ? ico(k, 24) : ''}${t}</a>`;
+  document.getElementById('nav-d').innerHTML = NAV.map((n) => l(n, false)).join('');
+  document.getElementById('nav-m').innerHTML = NAV.map((n) => l(n, true)).join('');
+  if (foco) { const e = document.querySelector(`[data-k="${foco}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); foco = null; }
+  const c = document.getElementById('cont'); if (c) RS.tick(() => { const t = RS.contagem(SHOWS[0].ini); if (document.getElementById('cont')) document.getElementById('cont').innerHTML = [['d', 'dias'], ['h', 'horas'], ['m', 'min'], ['s', 'seg']].map(([k, n]) => `<div><b>${t[k]}</b><span>${n}</span></div>`).join(''); });
+});
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-k],[data-show]'); if (!t) return; const d = t.dataset;
+  if (d.show) { R.show = Number(d.show); return; }
+  foco = d.k;
+  if (d.filtro) filtro = d.filtro;
+  else if (d.setor) RS.escolheSetor(d.setor);
+  else if (d.seat) RS.toggleSeat(d.seat);
+  else if (d.qtd) RS.mudaQtd(Number(d.qtd));
+  else if (d.pag) R.pag = d.pag;
+  else if (d.comp) R.comprovante = !R.comprovante;
+  else if (d.copiar) t.textContent = 'Código copiado';
+  else if (d.zerar) { RS.zerar(); location.hash = '#/'; return; }
+  else if (d.ir) { if (d.ir === 'confirmar') RS.confirmar(); else if (d.ir === 'pagar' && R.pag === 'local') RS.confirmar(); else R.etapa = d.ir; if (R.etapa === 'voucher') location.hash = '#/ingressos'; }
+  else return;
+  RS.render();
+});
+</script>
+</body>
+</html>
