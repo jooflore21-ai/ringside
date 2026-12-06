@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo 1: início, agenda e reserva</title>
+<style>
+/* Protótipo: dados de exemplo, sem back-end. Cor e nome da marca vêm de variáveis (?marca=NOME&cor=%23D32F2F). */
+:root{--bg:#121212;--papel:#1e1e1e;--papel2:#262626;--cor:#d32f2f;--cor-texto:#ff8a80;--ouro:#ffc107;--texto:#f5f5f5;--suave:#b8b8b8;--linha:rgba(255,255,255,.14);--ok:#66bb6a;--raio:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--texto);font:16px/1.45 Roboto,Arial,sans-serif;padding-bottom:72px;overflow-x:hidden}
+a{color:var(--cor-texto)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+h1,h2,h3{line-height:1.15}
+h1{font-size:1.7rem;font-weight:800;letter-spacing:.5px}
+h2{font-size:1.2rem;font-weight:700;margin-bottom:12px}
+h3{font-size:1rem;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pular{position:absolute;left:8px;top:-100px;background:var(--papel);padding:12px 16px;z-index:50;border-radius:8px}.pular:focus{top:8px}
+/* topo e navegação */
+header.topo{position:sticky;top:0;z-index:20;background:#1b1b1b;border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px}
+.marca{font-weight:900;letter-spacing:1px;color:var(--cor-texto);text-decoration:none;font-size:1.15rem;min-height:44px;display:inline-flex;align-items:center;margin-right:auto}
+.nav-d{display:none;gap:4px}
+.nav-d a,.nav-m a{color:var(--texto);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border-radius:8px}
+.nav-d a[aria-current=page]{color:var(--ouro);background:rgba(255,193,7,.1)}
+nav.nav-m{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1b1b1b;border-top:1px solid var(--linha);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav-m a{flex:1;flex-direction:column;gap:2px;font-size:.72rem;min-height:56px;border-radius:0;color:var(--suave)}
+.nav-m a[aria-current=page]{color:var(--ouro)}
+.nav-m svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.entrar{border:1px solid var(--cor-texto);color:var(--cor-texto);border-radius:8px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 24px}
+main:focus{outline:none}
+.proto{font-size:.72rem;color:var(--suave);text-align:center;padding:8px 12px 0}
+/* peças */
+.cartao{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:16px}
+.pilha{display:grid;gap:12px}
+.pilha>*,.grade2>*,.dois>*{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none;border:2px solid transparent;text-align:center}
+.btn.sec{background:transparent;border-color:var(--cor-texto);color:var(--cor-texto)}
+.btn.ouro{background:var(--ouro);color:#1a1a1a}
+.btn.bloco{width:100%}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.sel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid var(--linha);background:var(--papel);color:var(--texto)}
+.sel[aria-pressed=true],.sel[aria-selected=true]{border-color:var(--ouro);color:var(--ouro);background:rgba(255,193,7,.1)}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:700;background:rgba(255,193,7,.15);color:var(--ouro)}
+.chip.ok{background:rgba(102,187,106,.18);color:var(--ok)}
+.chip.verm{background:rgba(211,47,47,.2);color:var(--cor-texto)}
+.suave{color:var(--suave)}
+.linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.preco{font-weight:800;font-size:1.15rem}
+/* herói */
+.heroi{background:radial-gradient(circle at 85% 0,rgba(211,47,47,.35),transparent 55%),linear-gradient(160deg,#2a1214,#161616);border:1px solid rgba(211,47,47,.5);border-radius:16px;padding:20px 16px;display:grid;gap:14px}
+.heroi h1{font-size:2rem}
+.contagem{display:flex;gap:8px}
+.contagem div{background:rgba(0,0,0,.45);border:1px solid var(--linha);border-radius:10px;min-width:60px;padding:8px 4px;text-align:center}
+.contagem b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.contagem span{font-size:.7rem;color:var(--suave);text-transform:uppercase;letter-spacing:1px}
+.brinde{display:flex;gap:12px;align-items:center;background:rgba(255,193,7,.12);border:1px dashed var(--ouro);border-radius:var(--raio);padding:12px 14px}
+.brinde b{color:var(--ouro)}
+.faixa{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.faixa>*{flex:0 0 76%;max-width:300px;scroll-snap-align:start}
+.dia{width:54px;flex:0 0 54px;text-align:center;border-radius:10px;background:var(--cor);padding:6px 0;line-height:1.1}
+.dia b{display:block;font-size:1.5rem}.dia span{font-size:.72rem;text-transform:uppercase}
+.show-cartao{display:flex;gap:12px;text-decoration:none;color:inherit;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--papel2);border:2px solid var(--ouro);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 44px}
+/* calendário */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .sem{font-size:.72rem;color:var(--suave);padding:4px 0}
+.cal button,.cal .vazio{min-height:46px;border-radius:10px}
+.cal button{background:var(--papel2);position:relative;border:1px solid transparent}
+.cal button.tem{border-color:var(--cor);font-weight:800}
+.cal button.tem::after{content:"";position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ouro)}
+.cal button[aria-pressed=true]{background:var(--cor)}
+/* tabela de lutas */
+ol.lutas{list-style:none;display:grid;gap:10px}
+ol.lutas li{background:var(--papel2);border-radius:10px;padding:12px}
+.vs{color:var(--suave);padding:0 6px}
+/* ingressos */
+.barra{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}.barra i{display:block;height:100%;background:var(--ouro)}
+/* passo a passo */
+ol.passos{list-style:none;display:flex;gap:6px;margin-bottom:16px}
+ol.passos li{flex:1;text-align:center;font-size:.78rem;color:var(--suave);border-top:4px solid var(--linha);padding-top:6px}
+ol.passos li.feito{border-color:var(--ouro);color:var(--ouro)}
+ol.passos li[aria-current=step]{border-color:var(--cor);color:var(--texto);font-weight:700}
+/* mapa */
+svg.mapa{width:100%;max-width:560px;margin:0 auto;height:auto;display:block;background:#171717;border-radius:var(--raio);border:1px solid var(--linha)}
+.setor{cursor:pointer}
+.setor rect.f{transition:fill .15s}
+.setor:hover rect.f,.setor:focus-visible rect.f{fill-opacity:.55}
+.setor:focus-visible{outline:none}
+.setor:focus-visible rect.f{stroke:var(--ouro);stroke-width:3}
+.setor text{pointer-events:none;fill:#fff;font-size:11px;font-weight:700;text-anchor:middle}
+.setor text.n{font-weight:400;font-size:9.5px;fill:#ddd}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--suave)}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:2px solid}
+.fileira{display:flex;gap:6px;align-items:center}
+.fileira>b{width:20px;text-align:center;color:var(--suave)}
+.lugares{overflow-x:auto;padding:4px 0}
+.assento{width:44px;height:44px;border-radius:10px 10px 6px 6px;background:var(--papel2);border:2px solid #777;font-weight:700;font-size:.85rem;flex:0 0 44px}
+.assento[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#111}
+.assento:disabled{background:repeating-linear-gradient(45deg,#2b1a1a,#2b1a1a 4px,#3a2020 4px,#3a2020 8px);border-color:#4a2a2a;color:#777;cursor:not-allowed}
+.ringue-lado{text-align:center;font-size:.8rem;color:var(--suave);border-bottom:2px dashed var(--linha);padding-bottom:8px;margin-bottom:10px}
+.qtd{display:flex;align-items:center;gap:12px}
+.qtd button{width:48px;height:48px;border-radius:50%;border:2px solid var(--cor-texto);font-size:1.4rem;color:var(--cor-texto)}
+.qtd output{min-width:32px;text-align:center;font-size:1.5rem;font-weight:800}
+/* opções de pagamento */
+.opcao{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--papel);border:2px solid var(--linha);border-radius:var(--raio);padding:14px;min-height:64px}
+.opcao[aria-checked=true]{border-color:var(--ouro);background:rgba(255,193,7,.07)}
+.opcao[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #888;flex:0 0 22px;margin-top:2px}
+.opcao[aria-checked=true] .radio{border-color:var(--ouro);background:radial-gradient(var(--ouro) 45%,transparent 50%)}
+.pix{display:grid;gap:14px;justify-items:center;text-align:center}
+.pix svg.qr{width:200px;height:200px;border-radius:8px}
+.copia{width:100%;word-break:break-all;font:0.78rem/1.3 Consolas,monospace;background:#0e0e0e;border:1px solid var(--linha);border-radius:8px;padding:10px;text-align:left;color:var(--suave)}
+.arq{display:flex;align-items:center;gap:12px;width:100%;border:2px dashed #888;border-radius:var(--raio);min-height:64px;padding:12px 14px;cursor:pointer;text-align:left}
+.arq:focus-within{outline:2px solid var(--ouro);outline-offset:2px}
+.arq input{position:absolute;opacity:0;width:1px;height:1px}
+/* voucher */
+.voucher{background:linear-gradient(180deg,#252525,#1b1b1b);border:1px solid var(--linha);border-radius:18px;overflow:hidden;max-width:420px;margin:0 auto}
+.voucher .topo-v{background:var(--cor);padding:14px 16px}
+.voucher .corpo{padding:16px;display:grid;gap:12px}
+.voucher .corte{border-top:2px dashed var(--linha);margin:0 -16px;position:relative}
+.voucher svg.qr{width:180px;height:180px;background:#fff;border-radius:8px;margin:0 auto;display:block}
+.codigo{font:800 1.4rem Consolas,monospace;letter-spacing:3px;text-align:center}
+.aviso{border-left:4px solid var(--ouro);background:rgba(255,193,7,.08);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.grade2{display:grid;gap:16px}
+@media (min-width:900px){
+ body{padding-bottom:0}
+ nav.nav-m{display:none}.nav-d{display:flex}
+ h1{font-size:2.2rem}.heroi h1{font-size:2.8rem}
+ main{padding:24px 16px 48px}
+ .heroi{padding:32px;grid-template-columns:1.3fr 1fr;align-items:center}
+ .faixa>*{flex-basis:calc(33.3% - 8px);max-width:none}
+ .grade2{grid-template-columns:1.6fr 1fr;align-items:start}
+ .lateral{position:sticky;top:76px}
+ .dois{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="marca" id="marca" href="#/">RINGSIDE</a>
+  <nav class="nav-d" aria-label="Principal"><a href="#/" data-nav="inicio">Início</a><a href="#/agenda" data-nav="agenda">Agenda</a><a href="#/voucher" data-nav="voucher">Meus ingressos</a></nav>
+  <a class="entrar" href="#/voucher">Entrar</a>
+</div></header>
+<p class="proto">Protótipo com dados de exemplo · nada é gravado nem cobrado</p>
+<main id="conteudo" tabindex="-1"></main>
+<nav class="nav-m" aria-label="Principal">
+  <a href="#/" data-nav="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+  <a href="#/agenda" data-nav="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
+  <a href="#/voucher" data-nav="voucher"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>Ingressos</a>
+</nav>
+
+<script>
+'use strict';
+const P = new URLSearchParams(location.search);
+const MARCA = { nome: (P.get('marca') || 'RINGSIDE').slice(0, 24), cor: /^#?[0-9a-f]{6}$/i.test(P.get('cor') || '') ? '#' + P.get('cor').replace('#', '') : '#d32f2f' };
+document.getElementById('marca').textContent = MARCA.nome;
+document.documentElement.style.setProperty('--cor', MARCA.cor);
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const dinheiro = (n) => n === 0 ? 'Grátis' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dt = (s) => new Date(s + '-03:00');
+const hm = (d) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(':', 'h');
+const dm = (d) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+const dlong = (d) => d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const iniciais = (n) => n.split(' ').map((p) => p[0]).slice(0, 2).join('');
+
+/* ---------- dados de exemplo (os do seed do Ringside, mais dois shows inventados) ---------- */
+const SHOWS = [
+  { id: 1, nome: 'Noite do Ringside', inicio: dt('2026-12-12T20:00'), local: 'Ginásio Municipal', cidade: 'Chapecó',
+    lutas: [{ tipo: 'Simples', lados: [['Gaúcho de Aço'], ['Doutor Caos']] },
+            { tipo: 'Simples', lados: [['Taylor Skinner'], ['Corvo Negro']], titulo: 'Cinturão Ringside' }],
+    brinde: { nome: 'Caneca Ringside', antes: 60, restam: 30 } },
+  { id: 2, nome: 'Noite de Verão', inicio: dt('2027-01-16T20:00'), local: 'Arena Verde', cidade: 'Chapecó', lutas: [], exemplo: true },
+  { id: 3, nome: 'Guerra no Oeste', inicio: dt('2027-02-20T19:30'), local: 'Centro de Eventos', cidade: 'Maravilha',
+    lutas: [{ tipo: 'Duplas', lados: [['Gaúcho de Aço', 'Peão Bravo'], ['Corvo Negro', 'Doutor Caos']], titulo: 'Cinturão de Duplas Ringside' },
+            { tipo: 'Triple threat', lados: [['Taylor Skinner'], ['Gaúcho de Aço'], ['Doutor Caos']] }] },
+  { id: 4, nome: 'Copa Corvo', inicio: dt('2027-03-13T19:00'), local: 'Ginásio Poliesportivo', cidade: 'Xanxerê', lutas: [], exemplo: true },
+];
+const CAMPEOES = [{ cinturao: 'Cinturão Ringside', nomes: 'Taylor Skinner', desde: '22/08/2026' }, { cinturao: 'Cinturão de Duplas', nomes: 'Corvo Negro e Doutor Caos', desde: '06/06/2026' }];
+const SETORES = {
+  RN: { nome: 'Ringside Norte', tipo: 'ringside', preco: 180, fileiras: ['A', 'B'], cols: 6 },
+  RS: { nome: 'Ringside Sul', tipo: 'ringside', preco: 180, fileiras: ['A', 'B'], cols: 6 },
+  CO: { nome: 'Cadeira Oeste', tipo: 'cadeira', preco: 90, fileiras: ['A', 'B', 'C', 'D'], cols: 6 },
+  CL: { nome: 'Cadeira Leste', tipo: 'cadeira', preco: 90, fileiras: ['A', 'B', 'C', 'D'], cols: 6 },
+  AR: { nome: 'Arquibancada', tipo: 'livre', preco: 40, restam: 199 },
+  CT: { nome: 'Cortesia', tipo: 'cortesia', preco: 0, restam: 10 },
+};
+const MERCH = { nome: 'Camiseta Corvo Negro', preco: 79.9 };
+const PIX = { chave: '00.000.000/0001-00', titular: 'Promoção Exemplo Ltda', copia: '00020126580014BR.GOV.BCB.PIX0136exemplo-prototipo-nao-valido5204000053039865802BR5920PROMOCAO EXEMPLO6007CHAPECO62070503***6304ABCD' };
+const MAX_LUGARES = 4;
+
+/* ---------- utilidades ---------- */
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function ocupado(showId, setor, fila, col) { return rng(hash(`${showId}-${setor}-${fila}-${col}`))() < 0.34; }
+function livres(showId, id) { const s = SETORES[id]; if (!s.fileiras) return s.restam; let n = 0; s.fileiras.forEach((f) => { for (let c = 1; c <= s.cols; c++) if (!ocupado(showId, id, f, c)) n++; }); return n; }
+function qr(texto) {
+  const n = 25, r = rng(hash(texto)), m = Array.from({ length: n }, () => Array.from({ length: n }, () => r() < 0.5));
+  const loc = (x, y) => { for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= n || Y >= n) continue; m[Y][X] = i >= 0 && i < 7 && j >= 0 && j < 7 && (i === 0 || i === 6 || j === 0 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5)); } };
+  loc(0, 0); loc(n - 7, 0); loc(0, n - 7);
+  let d = ''; m.forEach((l, y) => l.forEach((v, x) => { if (v) d += `M${x + 2} ${y + 2}h1v1h-1z`; }));
+  return `<svg class="qr" viewBox="0 0 ${n + 4} ${n + 4}" role="img" aria-label="QR code de exemplo"><rect width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+}
+const show = (id) => SHOWS.find((s) => s.id === +id) || SHOWS[0];
+const proximo = () => SHOWS.filter((s) => s.inicio > Date.now())[0] || SHOWS[0];
+function partes(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 }; }
+const dois = (n) => String(n).padStart(2, '0');
+function contagemHtml(alvo) { const p = partes(alvo - Date.now()); return `<div class="contagem" role="timer" data-alvo="${+alvo}" aria-label="Contagem regressiva para o show">${[['d', 'dias'], ['h', 'horas'], ['m', 'min'], ['s', 'seg']].map(([k, r]) => `<div><b data-u="${k}">${dois(p[k])}</b><span>${r}</span></div>`).join('')}</div>`; }
+let relogio = null;
+function ligarRelogio() {
+  clearInterval(relogio);
+  const passo = () => {
+    $$('[data-alvo]').forEach((el) => { const p = partes(+el.dataset.alvo - Date.now()); $$('[data-u]', el).forEach((b) => { b.textContent = dois(p[b.dataset.u]); }); });
+    $$('[data-regressivo]').forEach((el) => { const p = partes(+el.dataset.regressivo - Date.now()); el.textContent = `${p.d ? p.d + 'd ' : ''}${dois(p.h)}:${dois(p.m)}:${dois(p.s)}`; });
+  };
+  passo(); relogio = setInterval(passo, 1000);
+}
+const prazoChegada = (s) => new Date(+s.inicio - 30 * 60000);
+const brindeAte = (s) => s.brinde && new Date(+s.inicio - s.brinde.antes * 60000);
+
+/* ---------- estado ---------- */
+const novoEstado = () => ({ setor: null, assentos: [], qtd: 1, merch: false, pag: null, arquivo: null });
+let S = { ...novoEstado(), voucher: null, modo: 'lista', mes: { y: 2026, m: 11 }, filtro: 'Todos', dia: null };
+
+/* ---------- telas ---------- */
+function brindeFaixa(s) {
+  if (!s.brinde) return '';
+  return `<div class="brinde"><span aria-hidden="true" style="font-size:1.8rem">🎁</span><p>Chegue até <b>${hm(brindeAte(s))}</b> e ganhe uma <b>${s.brinde.nome}</b> <span class="suave">(restam ${s.brinde.restam})</span></p></div>`;
+}
+function cartaoShow(s) {
+  return `<a class="cartao show-cartao" href="#/show/${s.id}"><div class="dia"><b>${s.inicio.toLocaleDateString('pt-BR', { day: '2-digit', timeZone: 'America/Sao_Paulo' })}</b><span>${s.inicio.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'America/Sao_Paulo' }).replace('.', '')}</span></div>
+  <div><h3>${esc(s.nome)}</h3><p class="suave">${hm(s.inicio)} · ${esc(s.local)}, ${esc(s.cidade)}</p>${s.exemplo ? '<span class="chip">Card a anunciar</span>' : ''}</div></a>`;
+}
+function inicio() {
+  const s = proximo();
+  const lutadores = [...new Set(s.lutas.flatMap((l) => l.lados.flat()))];
+  return `<div class="pilha">
+  <section class="heroi" aria-labelledby="h-prox"><div class="pilha">
+    <span class="chip" style="justify-self:start">Próximo show</span>
+    <h1 id="h-prox">${esc(s.nome)}</h1>
+    <p>${dlong(s.inicio)} · ${hm(s.inicio)}<br><span class="suave">${esc(s.local)}, ${esc(s.cidade)}</span></p></div>
+    <div class="pilha">${contagemHtml(s.inicio)}
+    <a class="btn ouro bloco" href="#/reservar/${s.id}/lugar">Reservar meu lugar</a>
+    <p class="suave" style="font-size:.88rem">Pague com Pix ou na entrada · retire no show</p></div></section>
+  ${brindeFaixa(s)}
+  <section aria-labelledby="h-ag"><div class="linha entre"><h2 id="h-ag">Próximos shows</h2><a href="#/agenda" style="min-height:44px;display:inline-flex;align-items:center">Ver agenda</a></div>
+    <div class="faixa" tabindex="0" aria-label="Lista de próximos shows">${SHOWS.filter((x) => x.inicio > Date.now()).map(cartaoShow).join('')}</div></section>
+  <div class="dois"><section class="cartao" aria-labelledby="h-card"><h2 id="h-card">Quem luta na ${esc(s.nome)}</h2>
+    <div class="linha">${lutadores.map((n) => `<div style="text-align:center;width:72px"><div class="avatar" style="margin:0 auto 4px" aria-hidden="true">${iniciais(n)}</div><span style="font-size:.78rem">${esc(n)}</span></div>`).join('')}</div>
+    <p style="margin-top:4px"><a href="#/show/${s.id}" style="min-height:44px;display:inline-flex;align-items:center">Ver o card completo</a></p></section>
+  <section class="cartao" aria-labelledby="h-camp"><h2 id="h-camp">Campeões</h2><div class="pilha">${CAMPEOES.map((c) => `<div class="linha"><span aria-hidden="true" style="font-size:1.6rem">🏆</span><div><b>${esc(c.cinturao)}</b><br>${esc(c.nomes)} <span class="suave">desde ${c.desde}</span></div></div>`).join('')}</div></section></div>
+  </div>`;
+}
+function agenda() {
+  const cidades = ['Todos', ...new Set(SHOWS.map((s) => s.cidade))];
+  const lista = SHOWS.filter((s) => S.filtro === 'Todos' || s.cidade === S.filtro);
+  const { y, m } = S.mes, primeiro = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate();
+  const nomeMes = primeiro.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase()).replace(' De ', ' de ');
+  const doDia = (d) => lista.filter((s) => { const x = new Date(+s.inicio - 3 * 3600000); return x.getUTCFullYear() === y && x.getUTCMonth() === m && x.getUTCDate() === d; });
+  let calendario = `<div class="linha entre" style="margin-bottom:8px"><button class="sel" data-acao="mes" data-d="-1" aria-label="Mês anterior">‹</button><h2 style="margin:0" aria-live="polite">${nomeMes}</h2><button class="sel" data-acao="mes" data-d="1" aria-label="Próximo mês">›</button></div><div class="cal">${'DSTQQSS'.split('').map((d, i) => `<span class="sem" aria-hidden="true">${d}</span>`).join('')}${Array(primeiro.getDay()).fill('<span class="vazio"></span>').join('')}`;
+  for (let d = 1; d <= dias; d++) { const ss = doDia(d); calendario += `<button class="${ss.length ? 'tem' : ''}" data-acao="dia" data-d="${d}" aria-pressed="${S.dia === d}" aria-label="Dia ${d}${ss.length ? ', ' + ss.map((x) => x.nome).join(' e ') : ', sem show'}">${d}</button>`; }
+  calendario += '</div>';
+  const doMes = lista.filter((s) => { const x = new Date(+s.inicio - 3 * 3600000); return x.getUTCFullYear() === y && x.getUTCMonth() === m; });
+  const mostrados = S.modo === 'calendario' ? (S.dia ? doDia(S.dia) : doMes) : lista;
+  return `<div class="pilha"><h1>Agenda de shows</h1>
+  <div class="linha" role="group" aria-label="Modo de exibição"><button class="sel" data-acao="modo" data-v="lista" aria-pressed="${S.modo === 'lista'}">Lista</button><button class="sel" data-acao="modo" data-v="calendario" aria-pressed="${S.modo === 'calendario'}">Calendário</button></div>
+  <div class="linha" role="group" aria-label="Filtrar por cidade">${cidades.map((c) => `<button class="sel" data-acao="filtro" data-v="${esc(c)}" aria-pressed="${S.filtro === c}">${esc(c)}</button>`).join('')}</div>
+  ${S.modo === 'calendario' ? `<div class="cartao">${calendario}</div>` : ''}
+  <div class="pilha">${mostrados.length ? mostrados.map(cartaoShow).join('') : '<p class="cartao suave">Nenhum show nesta seleção.</p>'}</div></div>`;
+}
+function detalheShow(id) {
+  const s = show(id);
+  const ing = ['RN', 'CO', 'AR', 'CT'].map((k) => ({ k, ...SETORES[k] }));
+  const rotulo = { ringside: 'Ringside (lugar marcado)', cadeira: 'Cadeira (lugar marcado)', livre: 'Arquibancada (sem lugar marcado)', cortesia: 'Cortesia (gratuito, 1 por conta)' };
+  const lado = (l) => l.map(esc).join(' e ');
+  return `<div class="pilha"><a href="#/agenda" style="min-height:44px;display:inline-flex;align-items:center">← Agenda</a>
+  <div class="grade2"><div class="pilha">
+    <div><h1>${esc(s.nome)}</h1><p>${dlong(s.inicio)} · ${hm(s.inicio)}</p><p class="suave">${esc(s.local)}, ${esc(s.cidade)}</p></div>
+    ${contagemHtml(s.inicio)}${brindeFaixa(s)}
+    <section class="cartao" aria-labelledby="h-lutas"><h2 id="h-lutas">Card de lutas</h2>
+      ${s.lutas.length ? `<ol class="lutas">${s.lutas.map((l, i) => `<li><span class="suave" style="font-size:.82rem">Luta ${i + 1} · ${l.tipo}</span><br>${l.lados.map(lado).join('<span class="vs">×</span>')}${l.titulo ? `<br><span class="chip">🏆 Valendo: ${esc(l.titulo)}</span>` : ''}</li>`).join('')}</ol>` : '<p class="suave">O card ainda não foi anunciado.</p>'}</section></div>
+  <aside class="lateral pilha"><section class="cartao" aria-labelledby="h-ing"><h2 id="h-ing">Ingressos</h2><div class="pilha">
+    ${ing.map((i) => { const total = i.fileiras ? i.fileiras.length * i.cols * 2 : null, rest = i.k === 'RN' ? livres(s.id, 'RN') + livres(s.id, 'RS') : i.k === 'CO' ? livres(s.id, 'CO') + livres(s.id, 'CL') : i.restam; return `<div><div class="linha entre"><b>${rotulo[i.tipo]}</b><span class="preco">${dinheiro(i.preco)}</span></div><span class="suave" style="font-size:.85rem">Restam ${rest}</span>${total ? `<div class="barra"><i style="width:${Math.round(rest / total * 100)}%"></i></div>` : ''}</div>`; }).join('')}
+    <a class="btn bloco" href="#/reservar/${s.id}/lugar">Reservar</a>
+    <p class="suave" style="font-size:.85rem">Reserva válida até ${hm(prazoChegada(s))} do dia do show, ou até o Pix ser conferido.</p></div></section></aside></div></div>`;
+}
+
+/* ----- reserva ----- */
+function passos(atual) {
+  const lista = ['Lugar', 'Resumo', 'Pagamento'], i = lista.indexOf(atual);
+  return `<ol class="passos" aria-label="Etapas da reserva">${lista.map((p, k) => `<li class="${k < i ? 'feito' : ''}" ${k === i ? 'aria-current="step"' : ''}>${k + 1}. ${p}</li>`).join('')}</ol>`;
+}
+function mapaGeral(s) {
+  const cor = { ringside: ['#ffc107', .2], cadeira: ['#d32f2f', .22], livre: ['#9e9e9e', .15] };
+  const setor = (id, x, y, w, h) => {
+    const t = SETORES[id], [c, o] = cor[t.tipo], n = livres(s.id, id), esgotado = n === 0, sel = S.setor === id;
+    return `<g class="setor" tabindex="0" role="button" data-setor="${id}" aria-label="${t.nome}, ${dinheiro(t.preco)}, ${n} disponíveis${esgotado ? ', esgotado' : ''}" ${esgotado ? 'aria-disabled="true"' : ''}>
+    <rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}" fill-opacity="${sel ? .6 : o}" stroke="${sel ? '#ffc107' : c}" stroke-width="${sel ? 3 : 1.5}" ${t.tipo === 'livre' ? 'stroke-dasharray="5 4"' : ''}/>
+    <text x="${x + w / 2}" y="${y + h / 2 - 2}">${t.nome}</text><text class="n" x="${x + w / 2}" y="${y + h / 2 + 11}">${dinheiro(t.preco)} · ${n} livres</text></g>`;
+  };
+  return `<svg class="mapa" viewBox="0 0 360 302" role="group" aria-label="Mapa do ${esc(s.local)}. Toque num setor para escolher.">
+    ${setor('AR', 20, 2, 320, 52)}${setor('RN', 100, 62, 160, 50)}${setor('CO', 8, 96, 88, 112)}${setor('CL', 264, 96, 88, 112)}${setor('RS', 100, 192, 160, 50)}${setor('AR', 20, 246, 320, 52)}
+    <g aria-hidden="true"><rect x="146" y="124" width="68" height="52" rx="4" fill="#2a2a2a" stroke="#eee" stroke-width="2"/><path d="M146 136h68M146 150h68M146 164h68" stroke="#d32f2f" stroke-width="1.5"/><text x="180" y="154" style="fill:#fff;font-size:9px;text-anchor:middle;font-weight:700" >RINGUE</text></g></svg>`;
+}
+function passoLugar(s) {
+  const t = S.setor && SETORES[S.setor];
+  let corpo = '';
+  if (!t) corpo = `<div class="pilha"><p class="suave">Toque num setor do mapa ou escolha abaixo.</p><div class="legenda"><span><i style="border-color:#ffc107;background:rgba(255,193,7,.3)"></i>Ringside ${dinheiro(180)}</span><span><i style="border-color:#d32f2f;background:rgba(211,47,47,.3)"></i>Cadeira ${dinheiro(90)}</span><span><i style="border-color:#9e9e9e;border-style:dashed"></i>Arquibancada ${dinheiro(40)} (livre)</span></div>
+    <button class="opcao" data-setor="CT"><span class="radio"></span><span><b>Ingresso de cortesia</b><br><span class="suave">Gratuito, sem lugar marcado, 1 por conta. Restam ${SETORES.CT.restam}.</span></span></button></div>`;
+  else if (t.fileiras) {
+    corpo = `<div class="pilha"><div class="linha entre"><h2 style="margin:0">${t.nome}</h2><button class="btn sec" data-acao="trocar-setor" style="min-height:44px">Trocar de setor</button></div>
+    <div class="legenda"><span><i style="border-color:#777"></i>Livre</span><span><i style="border-color:#ffc107;background:#ffc107"></i>Seu lugar</span><span><i style="border-color:#4a2a2a;background:#3a2020"></i>Ocupado</span></div>
+    <div class="lugares"><div class="ringue-lado">${S.setor.startsWith('R') ? 'Lado do ringue ↑' : 'Ringue ao centro'}</div>
+    ${t.fileiras.map((f) => `<div class="fileira" style="margin-bottom:6px"><b aria-hidden="true">${f}</b>${Array.from({ length: t.cols }, (_, i) => i + 1).map((c) => { const id = `${S.setor}-${f}${c}`, oc = ocupado(s.id, S.setor, f, c), on = S.assentos.includes(id); return `<button class="assento" data-assento="${id}" aria-pressed="${on}" ${oc ? 'disabled' : ''} aria-label="Fila ${f}, lugar ${c}, ${oc ? 'ocupado' : on ? 'selecionado' : 'livre'}">${c}</button>`; }).join('')}</div>`).join('')}</div>
+    <p aria-live="polite"><b>${S.assentos.length}</b> de ${MAX_LUGARES} lugares${S.assentos.length ? ': ' + S.assentos.map((a) => a.split('-')[1]).join(', ') : ''}</p>
+    <button class="btn bloco" data-acao="ir-resumo" ${S.assentos.length ? '' : 'disabled'}>Continuar · ${dinheiro(S.assentos.length * t.preco)}</button></div>`;
+  } else {
+    const max = t.tipo === 'cortesia' ? 1 : 6;
+    corpo = `<div class="pilha"><div class="linha entre"><h2 style="margin:0">${t.nome}</h2><button class="btn sec" data-acao="trocar-setor" style="min-height:44px">Trocar</button></div>
+    <p class="suave">${t.tipo === 'cortesia' ? 'Ingresso gratuito, 1 por conta. Sem lugar marcado.' : 'Sem lugar marcado: você senta onde achar vaga.'}</p>
+    ${max > 1 ? `<div class="qtd" role="group" aria-label="Quantidade de ingressos"><button data-acao="qtd" data-d="-1" aria-label="Diminuir">−</button><output aria-live="polite">${S.qtd}</output><button data-acao="qtd" data-d="1" aria-label="Aumentar">+</button></div>` : ''}
+    <button class="btn bloco" data-acao="ir-resumo">Continuar · ${dinheiro((t.tipo === 'cortesia' ? 1 : S.qtd) * t.preco)}</button></div>`;
+  }
+  return `${passos('Lugar')}<div class="grade2"><div class="pilha"><section class="cartao" aria-label="Escolha do lugar">${mapaGeral(s)}<div style="margin-top:12px">${corpo}</div></section></div>
+  <aside class="lateral">${brindeFaixa(s) || ''}<p class="suave" style="margin-top:12px;font-size:.9rem">Sua reserva fica segura até ${hm(prazoChegada(s))} do dia do show, ou até o pagamento ser conferido.</p></aside></div>`;
+}
+function itens() {
+  const t = SETORES[S.setor], l = [];
+  if (t.fileiras) l.push({ nome: `${t.nome} · ${S.assentos.map((a) => a.split('-')[1]).join(', ')}`, q: S.assentos.length, un: t.preco });
+  else l.push({ nome: t.nome, q: t.tipo === 'cortesia' ? 1 : S.qtd, un: t.preco });
+  if (S.merch) l.push({ nome: `${MERCH.nome} (retirada no show)`, q: 1, un: MERCH.preco });
+  return l;
+}
+const total = () => itens().reduce((a, i) => a + i.q * i.un, 0);
+function passoResumo(s) {
+  const t = total(), temMerch = S.merch, gratis = t === 0;
+  if (temMerch && S.pag === 'local') S.pag = 'pix';
+  return `${passos('Resumo')}<div class="grade2"><div class="pilha">
+  <section class="cartao" aria-labelledby="h-res"><h2 id="h-res">Resumo</h2><div class="pilha">
+    ${itens().map((i) => `<div class="linha entre"><span>${i.q} × ${esc(i.nome)}</span><b>${dinheiro(i.q * i.un)}</b></div>`).join('')}
+    <label class="opcao" style="min-height:56px;align-items:center"><input type="checkbox" data-acao="merch" ${S.merch ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--ouro)"><span>Adicionar <b>${MERCH.nome}</b> · ${dinheiro(MERCH.preco)}<br><span class="suave" style="font-size:.85rem">Produtos são pagos antes, por Pix, e retirados no show.</span></span></label>
+    <div class="linha entre" style="border-top:1px solid var(--linha);padding-top:12px"><b>Total</b><span class="preco">${dinheiro(t)}</span></div></div></section>
+  ${gratis ? '<p class="aviso">Ingresso gratuito: não há o que pagar. Sua reserva fica confirmada.</p>' : `<section aria-labelledby="h-pag"><h2 id="h-pag">Como você quer pagar?</h2><div class="pilha" role="radiogroup" aria-label="Forma de pagamento">
+    <button class="opcao" role="radio" aria-checked="${S.pag === 'pix'}" data-pag="pix"><span class="radio"></span><span><b>Pix agora</b><br><span class="suave">Pague e anexe o comprovante. A reserva é confirmada quando a promoção conferir.</span></span></button>
+    <button class="opcao" role="radio" aria-checked="${S.pag === 'local'}" data-pag="local" aria-disabled="${temMerch}"><span class="radio"></span><span><b>Pagar na entrada</b><br><span class="suave">${temMerch ? 'Indisponível: o pedido tem produto, que é sempre pago antes.' : `Segura seu lugar até ${hm(prazoChegada(s))}. Depois disso a reserva é cancelada.`}</span></span></button></div></section>`}
+  <button class="btn bloco" data-acao="ir-pagamento" ${gratis || S.pag ? '' : 'disabled'}>${gratis ? 'Confirmar reserva' : S.pag === 'pix' ? 'Continuar para o Pix' : 'Reservar e pagar na entrada'}</button></div>
+  <aside class="lateral"><div class="aviso"><b>Prazo:</b> chegue até <b>${hm(prazoChegada(s))}</b> de ${dm(s.inicio)}.<br>${brindeFaixa(s) ? `Chegando até <b>${hm(brindeAte(s))}</b> você ganha uma ${s.brinde.nome}.` : ''}</div></aside></div>`;
+}
+function passoPagamento(s) {
+  return `${passos('Pagamento')}<div class="grade2"><section class="cartao pix" aria-labelledby="h-pix"><h2 id="h-pix" style="margin:0">Pague ${dinheiro(total())} por Pix</h2>
+  <p class="suave">Escaneie ou use o Pix copia e cola. Titular: <b>${PIX.titular}</b> · CNPJ ${PIX.chave}</p>${qr('pix-' + total())}
+  <p class="copia" id="copia">${PIX.copia}</p><button class="btn sec bloco" data-acao="copiar">Copiar código Pix</button><span id="msg-copia" class="chip ok" hidden>Código copiado</span>
+  <p class="aviso" style="text-align:left;width:100%">Pague em até <b data-regressivo="${Date.now() + 2 * 3600000}">02:00:00</b> e anexe o comprovante, ou a reserva é liberada.</p>
+  <label class="arq"><input type="file" id="arquivo" accept="image/*,application/pdf"><span aria-hidden="true" style="font-size:1.5rem">📎</span><span id="nome-arquivo">${S.arquivo ? '✔ ' + esc(S.arquivo) : 'Anexar comprovante (foto ou PDF)'}</span></label>
+  <button class="btn bloco" data-acao="enviar" ${S.arquivo ? '' : 'disabled'}>Enviar comprovante e reservar</button>
+  <button class="btn sec bloco" data-acao="enviar-depois">Enviar o comprovante depois</button></section>
+  <aside class="lateral pilha"><div class="aviso">Seus dados de pagamento nunca passam pelo site: o Pix vai direto para a conta da promoção.</div><a href="#/reservar/${s.id}/resumo" style="min-height:44px;display:inline-flex;align-items:center">← Voltar ao resumo</a></aside></div>`;
+}
+function voucher() {
+  const v = S.voucher;
+  if (!v) return `<div class="pilha" style="max-width:520px;margin:0 auto;text-align:center"><h1>Meus ingressos</h1><p class="suave">Entre na sua conta para ver reservas e ingressos. Neste protótipo, faça uma reserva para ver o voucher.</p><a class="btn" href="#/">Reservar um show</a></div>`;
+  const s = show(v.showId), status = { pix: ['Aguardando conferência do comprovante', 'chip'], 'pix-depois': ['Aguardando o comprovante do Pix', 'chip verm'], local: ['Reservado: pague na entrada', 'chip'], gratis: ['Confirmado', 'chip ok'] }[v.tipo];
+  return `<div class="pilha"><h1 style="text-align:center">Reserva feita!</h1>
+  <article class="voucher" aria-label="Voucher da reserva"><div class="topo-v"><h2 style="margin:0">${esc(s.nome)}</h2><p>${dlong(s.inicio)} · ${hm(s.inicio)}<br>${esc(s.local)}, ${esc(s.cidade)}</p></div>
+  <div class="corpo"><span class="${status[1]}" style="justify-self:start">${status[0]}</span>
+  ${v.itens.map((i) => `<div class="linha entre"><span>${i.q} × ${esc(i.nome)}</span><b>${dinheiro(i.q * i.un)}</b></div>`).join('')}
+  <div class="corte" aria-hidden="true"></div>${qr(v.codigo)}<p class="codigo" aria-label="Código ${v.codigo.split('').join(' ')}">${v.codigo}</p>
+  <p class="suave" style="text-align:center;font-size:.88rem">Mostre este QR na portaria e no balcão de retirada.</p>
+  ${v.tipo === 'local' ? `<p class="aviso">Chegue até <b>${hm(prazoChegada(s))}</b>. Falta <b data-regressivo="${+prazoChegada(s)}">--:--:--</b>. Depois disso a reserva é cancelada.</p>` : ''}
+  ${v.tipo === 'pix' || v.tipo === 'pix-depois' ? '<p class="aviso">Assim que a promoção conferir o comprovante, o status muda para confirmado e você recebe um aviso.</p>' : ''}
+  ${v.merch ? '<p class="aviso">A camiseta é retirada no balcão do show com este código.</p>' : ''}
+  ${s.brinde ? `<p class="aviso">🎁 Chegue até <b>${hm(brindeAte(s))}</b> e ganhe uma ${s.brinde.nome}.</p>` : ''}
+  <p class="suave" style="text-align:center;font-size:.88rem">No check-in você ganha um pacote de cartas dos lutadores da noite.</p></div></article>
+  <div class="linha" style="justify-content:center"><a class="btn sec" href="#/">Voltar ao início</a><button class="btn" data-acao="zerar">Fazer outra reserva</button></div></div>`;
+}
+
+/* ---------- roteador ---------- */
+const MAIN = $('#conteudo');
+function rota() {
+  const [, a = '', b, c] = location.hash.replace(/^#/, '').split('/');
+  let html, nav = 'inicio', titulo = 'Início';
+  if (a === 'agenda') { html = agenda(); nav = 'agenda'; titulo = 'Agenda'; }
+  else if (a === 'show') { html = detalheShow(b); nav = 'agenda'; titulo = show(b).nome; }
+  else if (a === 'voucher') { html = voucher(); nav = 'voucher'; titulo = 'Meus ingressos'; }
+  else if (a === 'reservar') {
+    const s = show(b); nav = 'agenda'; titulo = 'Reservar';
+    if (c === 'resumo' && S.setor && (S.assentos.length || !SETORES[S.setor].fileiras)) html = passoResumo(s);
+    else if (c === 'pagamento' && S.setor) html = passoPagamento(s);
+    else html = passoLugar(s);
+    html = `<div class="pilha"><h1>Reservar · ${esc(s.nome)}</h1>${html}</div>`;
+  } else html = inicio();
+  MAIN.innerHTML = html;
+  document.title = `${titulo} — ${MARCA.nome}`;
+  $$('[data-nav]').forEach((l) => { l.dataset.nav === nav ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'); });
+  ligarRelogio();
+}
+let ultimaRota = '';
+function aoMudarRota() {
+  const base = location.hash.split('/').slice(0, 3).join('/');
+  rota();
+  if (base !== ultimaRota) { window.scrollTo(0, 0); MAIN.focus({ preventScroll: true }); }
+  ultimaRota = base;
+}
+const refaz = () => { const y = window.scrollY, f = document.activeElement?.dataset?.assento || document.activeElement?.dataset?.setor; rota(); window.scrollTo(0, y); if (f) $(`[data-assento="${f}"],[data-setor="${f}"]`)?.focus(); };
+const ir = (h) => { location.hash = h; };
+const idShow = () => (location.hash.split('/')[2] || 1);
+
+function fazAcao(el) {
+  const d = el.dataset;
+  switch (d.acao) {
+    case 'modo': S.modo = d.v; S.dia = null; return refaz();
+    case 'filtro': S.filtro = d.v; return refaz();
+    case 'mes': { let { y, m } = S.mes; m += +d.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.mes = { y, m }; S.dia = null; return refaz(); }
+    case 'dia': S.dia = S.dia === +d.d ? null : +d.d; return refaz();
+    case 'trocar-setor': S.setor = null; S.assentos = []; return refaz();
+    case 'qtd': S.qtd = Math.min(6, Math.max(1, S.qtd + +d.d)); return refaz();
+    case 'ir-resumo': return ir(`#/reservar/${idShow()}/resumo`);
+    case 'merch': S.merch = el.checked; return refaz();
+    case 'ir-pagamento':
+      if (total() === 0) return concluir('gratis');
+      return S.pag === 'pix' ? ir(`#/reservar/${idShow()}/pagamento`) : concluir('local');
+    case 'copiar': navigator.clipboard?.writeText(PIX.copia).catch(() => {}); $('#msg-copia').hidden = false; return;
+    case 'enviar': return concluir('pix');
+    case 'enviar-depois': return concluir('pix-depois');
+    case 'zerar': S = { ...S, ...novoEstado(), voucher: null }; return ir('#/');
+  }
+}
+function concluir(tipo) {
+  const codigo = ['RS', Math.random().toString(36).slice(2, 6).toUpperCase(), Math.random().toString(36).slice(2, 6).toUpperCase()].join('-');
+  S.voucher = { tipo, codigo, showId: +idShow(), itens: itens(), merch: S.merch };
+  S = { ...S, ...novoEstado() }; ir('#/voucher');
+}
+MAIN.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-acao],[data-setor],[data-assento],[data-pag]'); if (!el) return;
+  if (el.dataset.assento) {
+    const id = el.dataset.assento, i = S.assentos.indexOf(id);
+    if (i >= 0) S.assentos.splice(i, 1); else if (S.assentos.length < MAX_LUGARES) S.assentos.push(id);
+    return refaz();
+  }
+  if (el.dataset.setor) {
+    const id = el.dataset.setor; if (livres(idShow(), id) === 0) return;
+    if (S.setor !== id) { S.setor = id; S.assentos = []; S.qtd = 1; } return refaz();
+  }
+  if (el.dataset.pag) { if (el.getAttribute('aria-disabled') === 'true') return; S.pag = el.dataset.pag; return refaz(); }
+  if (el.dataset.acao === 'merch') return; // tratado no evento change
+  fazAcao(el);
+});
+MAIN.addEventListener('change', (e) => {
+  if (e.target.dataset.acao === 'merch') return fazAcao(e.target);
+  if (e.target.id === 'arquivo' && e.target.files[0]) { S.arquivo = e.target.files[0].name; refaz(); }
+});
+MAIN.addEventListener('keydown', (e) => {
+  const g = e.target.closest?.('g[data-setor]');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+addEventListener('hashchange', aoMudarRota);
+aoMudarRota();
+</script>
+</body>
+</html>
