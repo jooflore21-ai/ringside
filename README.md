@@ -119,6 +119,8 @@ backend/tests/     testes da API (pytest)
 docs/              modelo de dados, DER e specs
 ```
 
+A apresentação está em [`docs/apresentacao-ringside.pptx`](docs/apresentacao-ringside.pptx).
+
 O modelo de dados atual (DER e tabelas) está em [`docs/modelo-logico.md`](docs/modelo-logico.md).
 
 ## Fluxo de trabalho no Git
