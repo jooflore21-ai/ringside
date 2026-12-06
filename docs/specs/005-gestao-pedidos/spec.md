@@ -1,5 +1,7 @@
 # 005 — Meus pedidos, perfil e gestão de pedidos
 
+> A fase 7 mudou duas regras daqui: com cancelamento solicitado o pedido não avança, e o botão de solicitar só aparece para o cliente. Veja a [spec 007](../007-qualidade/spec.md).
+
 **Requisitos:** RF09, RF10 e "editar o próprio perfil" (perfil do cliente, enunciado seção 2.1). **Branch:** `feature/gestao-pedidos` (a partir da `main`, depois da fase 4).
 **Versão:** 1.1. **Status:** aprovada em 2026-12-02 (ajustada em 2026-12-02 com as decisões do autor).
 
@@ -29,10 +31,9 @@ O cliente acompanha os próprios pedidos e cuida do próprio cadastro. O adminis
 | REQ-007 | A tela "Meus pedidos" e o detalhe do pedido devem mostrar itens, total e status, e permitir solicitar o cancelamento. | CA-13, CA-17 |
 | REQ-008 | A tela do administrador deve listar, filtrar, mudar o status e decidir solicitações de cancelamento, mostrando só as ações possíveis. | CA-14, CA-19 |
 | REQ-009 | A tela "Meu perfil" deve editar o nome e trocar a senha. | CA-15 |
-| REQ-010 | Toda tela deve tratar carregamento, erro e lista vazia. | CA-17 | Cliente solicita o cancelamento de pedido seu em `aguardando_pagamento`, `pago` ou `enviado` | 200 com o pedido marcado (`cancelamento_solicitado: true`); status e estoque não mudam |
+| REQ-010 | Toda tela deve tratar carregamento, erro e lista vazia. | CA-16 |
 | CA-18 | Solicitar com pendente, em `entregue`/`cancelado`, em pedido alheio ou inexistente; solicitar como administrador | 409, 409, 403, 404; administrador também recebe 403; nada muda |
 | CA-19 | Administrador aceita ou recusa | Aceitar cancela o pedido e devolve o estoque; recusar apaga a marca e mantém o status; recusar sem pendência dá 409 |
-| CA-16 |
 
 ## Requisitos não funcionais
 
