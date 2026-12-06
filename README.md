@@ -119,7 +119,9 @@ backend/tests/     testes da API (pytest)
 docs/              modelo de dados, DER e specs
 ```
 
-A apresentação está em [`docs/apresentacao-ringside.pptx`](docs/apresentacao-ringside.pptx).
+A apresentação está em [`docs/apresentacao/index.html`](docs/apresentacao/index.html): baixe e abra no navegador
+(setas para navegar, `N` mostra as notas, `F` tela cheia). Há também uma versão em
+[PowerPoint](docs/apresentacao-ringside.pptx).
 
 O modelo de dados atual (DER e tabelas) está em [`docs/modelo-logico.md`](docs/modelo-logico.md).
 

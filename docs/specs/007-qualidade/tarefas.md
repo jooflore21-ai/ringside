@@ -48,7 +48,7 @@ Verificação de 05/12/2026. A suíte completa (338 testes) e o build do front p
 | CA-01, CA-02 | Clone limpo em projeto Compose separado: `/saude`, `/docs` e front com 200; seed com 1 administrador, 3 categorias e 15 produtos, sem duplicar ao reiniciar | Verificado |
 | CA-03 | Busca em `git log -p --all`: só os valores de exemplo; nenhum `.env` versionado | Verificado |
 | CA-04 | Origem estranha sem cabeçalho de CORS; a do front com ele | Verificado |
-| CA-05 | Rotas públicas em 360 px sem rolagem horizontal nem alvo menor que 44 px na área principal | Verificado nas públicas; 1280 px e telas logadas pendentes |
+| CA-05 | Rotas públicas em 360 px e telas do administrador e perfil em 390 px, sem rolagem horizontal nem alvo menor que 44 px | Verificado no celular; 1280 px visto nos prints |
 | CA-06 | Celular de verdade | Pendente (autor) |
 | CA-07, CA-20 | Remoção no carrinho anunciada, com o foco no título quando esvazia | Verificado em parte; roteiro completo de teclado pendente |
 | CA-08, CA-19 | Link "Pular para o conteúdo", título por página e foco no conteúdo na troca de rota | Verificado nas telas públicas |
@@ -60,10 +60,10 @@ Verificação de 05/12/2026. A suíte completa (338 testes) e o build do front p
 | CA-15 | `docs/ajustes-visuais.md` | Item 1 corrigido; 2 a 4 justificados |
 | CA-16 | `test_qualidade.py::test_ca16_*` | Verificado |
 | CA-21 | Gaveta, abas, títulos, miniaturas, erro do card e singular | Aplicado; singular e títulos conferidos |
-| CA-22 | Telas logadas | Pendente (precisa do login do autor) |
-| CA-23 | Confirmação ao sair com card alterado | Implementado; falta conferir na tela do administrador |
+| CA-22 | Telas do administrador e perfil: sem rolagem horizontal, um título por página, alvos de 44 px | Layout verificado; roteiro de teclado pendente |
+| CA-23 | Card alterado e “Cancelar”: aparece “Descartar as mudanças no card?”; descartar volta à lista sem salvar | Verificado na tela |
 | CA-24 a CA-27 | `test_qualidade.py` | Verificado na API |
-| CA-28 | Catálogo e lutadores em página além do fim | Verificado nas públicas |
+| CA-28 | Catálogo, lutadores e pedidos do administrador em página além do fim | Verificado |
 | CA-30 | Botão do administrador por teste; data de 2018 no código | Data a conferir na tela |
 | CA-31 | Tabela da spec 005 | Verificado |
 | CA-32 | Workflow `testes` | Verificado |
