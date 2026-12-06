@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo 2: local, lutador, cartas, história, portaria e ajustes</title>
+<style>
+/* Protótipo: dados de exemplo, sem back-end. Cor e nome da marca vêm de variáveis (?marca=NOME&cor=%23D32F2F). */
+:root{--bg:#121212;--papel:#1e1e1e;--papel2:#262626;--cor:#d32f2f;--cor-texto:#ff8a80;--ouro:#ffc107;--texto:#f5f5f5;--suave:#b8b8b8;--linha:rgba(255,255,255,.14);--ok:#66bb6a;--raio:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--texto);font:16px/1.45 Roboto,Arial,sans-serif;padding-bottom:72px;overflow-x:hidden}
+a{color:var(--cor-texto)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+h1,h2,h3{line-height:1.15}
+h1{font-size:1.7rem;font-weight:800;letter-spacing:.5px}
+h2{font-size:1.2rem;font-weight:700;margin-bottom:12px}
+h3{font-size:1rem;font-weight:700}
+.pular{position:absolute;left:8px;top:-100px;background:var(--papel);padding:12px 16px;z-index:50;border-radius:8px}.pular:focus{top:8px}
+header.topo{position:sticky;top:0;z-index:20;background:#1b1b1b;border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:56px}
+.marca{font-weight:900;letter-spacing:1px;color:var(--cor-texto);text-decoration:none;font-size:1.15rem;min-height:44px;display:inline-flex;align-items:center;margin-right:auto}
+.nav-d{display:none;gap:4px}
+.nav-d a,.nav-m a{color:var(--texto);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border-radius:8px}
+.nav-d a[aria-current=page]{color:var(--ouro);background:rgba(255,193,7,.1)}
+nav.nav-m{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1b1b1b;border-top:1px solid var(--linha);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav-m a{flex:1;flex-direction:column;gap:2px;font-size:.72rem;min-height:56px;border-radius:0;color:var(--suave);padding:0 2px}
+.nav-m a[aria-current=page]{color:var(--ouro)}
+.nav-m svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 24px}
+main:focus{outline:none}
+.proto{font-size:.72rem;color:var(--suave);text-align:center;padding:8px 12px 0}
+.cartao{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:16px}
+.pilha{display:grid;gap:12px}
+.pilha>*,.grade2>*,.dois>*{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none;border:2px solid transparent;text-align:center}
+.btn.sec{background:transparent;border-color:var(--cor-texto);color:var(--cor-texto)}
+.btn.ouro{background:var(--ouro);color:#1a1a1a}
+.btn.bloco{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid var(--linha);background:var(--papel);color:var(--texto)}
+.sel[aria-pressed=true]{border-color:var(--ouro);color:var(--ouro);background:rgba(255,193,7,.1)}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:700;background:rgba(255,193,7,.15);color:var(--ouro)}
+.chip.ok{background:rgba(102,187,106,.18);color:var(--ok)}
+.chip.verm{background:rgba(211,47,47,.2);color:var(--cor-texto)}
+.suave{color:var(--suave)}
+.linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.aviso{border-left:4px solid var(--ouro);background:rgba(255,193,7,.08);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.aviso.ok{border-color:var(--ok);background:rgba(102,187,106,.1)}
+.aviso.erro{border-color:var(--cor-texto);background:rgba(211,47,47,.14)}
+.grade2{display:grid;gap:16px}
+label.campo{display:grid;gap:6px;font-weight:700;font-size:.92rem}
+.in{min-height:48px;padding:0 12px;border-radius:10px;border:1px solid #888;background:#101010;width:100%}
+input[type=color].in{padding:4px;min-width:64px;width:100px}
+/* início */
+.menu{display:grid;gap:12px}
+.menu a{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;min-height:72px}
+.menu a b{display:block;font-size:1.05rem}
+.menu svg{width:32px;height:32px;fill:none;stroke:var(--ouro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 32px}
+.menu a[aria-disabled=true]{opacity:.45}
+/* mapa do local */
+svg.mapa{width:100%;max-width:560px;margin:0 auto;height:auto;display:block;background:#171717;border-radius:var(--raio);border:1px solid var(--linha)}
+.pino{cursor:pointer}
+.pino circle{stroke:#111;stroke-width:3}
+.pino text{pointer-events:none;fill:#111;font-weight:800;font-size:15px;text-anchor:middle}
+.pino[aria-pressed=true] circle{stroke:#fff}
+.pino:focus-visible{outline:none}.pino:focus-visible circle{stroke:#fff;stroke-width:4}
+.pontos{display:grid;gap:8px;list-style:none}
+.pontos button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:56px;padding:8px 12px;border-radius:10px;border:2px solid var(--linha);background:var(--papel)}
+.pontos button[aria-pressed=true]{border-color:var(--ouro);background:rgba(255,193,7,.07)}
+.bola{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#111;flex:0 0 32px}
+ol.como{display:grid;gap:10px;list-style:none;counter-reset:p}
+ol.como li{counter-increment:p;display:flex;gap:12px}
+ol.como li::before{content:counter(p);flex:0 0 28px;height:28px;border-radius:50%;background:var(--cor);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+/* ficha e carta */
+.carta{--c1:#9e9e9e;--c2:#555;width:100%;max-width:270px;aspect-ratio:5/7;border-radius:18px;padding:8px;background:linear-gradient(155deg,var(--c1),var(--c2));margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.carta.rara{--c1:#64b5f6;--c2:#1565c0}
+.carta.lendaria{--c1:#ffd54f;--c2:#ff6f00;box-shadow:0 0 28px rgba(255,193,7,.55)}
+.carta-in{height:100%;border-radius:12px;background:#141414;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.carta .topo-c{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.carta .nome{font-weight:900;font-size:.9rem;letter-spacing:0;text-transform:uppercase;overflow-wrap:break-word;min-width:0}
+.carta .raridade{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--c1);font-weight:800;white-space:nowrap}
+.carta .arte{flex:1;min-height:0;border-radius:8px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,#3a1b1d,#161616);display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:900;color:rgba(255,255,255,.85);border:1px solid var(--linha)}
+.carta .atrs{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:.78rem}
+.carta .atrs div{display:flex;justify-content:space-between;gap:6px}
+.carta .golpe{font-size:.76rem;color:var(--suave);border-top:1px solid var(--linha);padding-top:6px}
+.carta .golpe b{color:var(--ouro)}
+.carta.verso .carta-in{align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#1a1a1a,#1a1a1a 10px,#222 10px,#222 20px);color:var(--cor-texto);font-weight:900;font-size:1.3rem;letter-spacing:2px}
+.pts{display:grid;gap:10px}
+.pts .linha{justify-content:space-between;flex-wrap:nowrap}
+.mais-menos{display:flex;align-items:center;gap:8px}
+.mais-menos button{width:44px;height:44px;border-radius:50%;border:2px solid var(--cor-texto);font-size:1.3rem;color:var(--cor-texto)}
+.mais-menos button[disabled]{opacity:.35;cursor:not-allowed}
+.mais-menos output{min-width:28px;text-align:center;font-weight:800;font-size:1.2rem}
+.estilos{display:flex;gap:8px;flex-wrap:wrap}
+.qrp{width:84px;height:84px;background:#fff;border-radius:6px;display:block}
+ol.rodadas{list-style:none;display:grid;gap:6px;font-size:.92rem}
+ol.rodadas li{background:var(--papel2);border-radius:8px;padding:8px 10px}
+/* pacote */
+.pacote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:min(260px,70%);aspect-ratio:5/7;margin:0 auto;border-radius:18px;background:linear-gradient(160deg,var(--cor),#1a0b0c);border:3px solid var(--ouro);font-weight:900;letter-spacing:2px;text-align:center;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pacote small{font-weight:400;letter-spacing:0;font-size:.85rem;color:#fff}
+.mao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mao button{display:block;width:100%;min-height:44px;border-radius:18px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.8) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}.treme{animation:treme .5s}@keyframes treme{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}}
+/* história */
+.era{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);border-left:4px solid var(--cor)}
+.era summary{list-style:none;cursor:pointer;min-height:56px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.era summary::-webkit-details-marker{display:none}
+.era summary::after{content:"+";font-size:1.5rem;color:var(--ouro)}
+.era[open] summary::after{content:"–"}
+.era .corpo-e{padding:0 16px 16px;display:grid;gap:10px}
+.termos{display:grid;gap:8px}
+.termos div{background:var(--papel2);border-radius:10px;padding:10px 12px}
+/* portaria */
+.stat{display:flex;gap:12px}
+.stat div{flex:1;text-align:center;background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:10px 4px}
+.stat b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.72rem;color:var(--suave);text-transform:uppercase;letter-spacing:1px}
+.reservas{list-style:none;display:grid;gap:10px}
+.reservas li{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:12px;display:grid;gap:10px}
+/* ajustes */
+.modulo{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:56px;padding:6px 0;border-bottom:1px solid var(--linha)}
+.modulo:last-child{border:0}
+.chave{width:56px;height:48px;background:none;position:relative;flex:0 0 56px;border:0}
+.chave::before{content:"";position:absolute;top:8px;left:0;width:56px;height:32px;border-radius:16px;background:#555;transition:background .15s}
+.chave::after{content:"";position:absolute;top:12px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.chave[aria-checked=true]::before{background:var(--ok)}
+.chave[aria-checked=true]::after{left:28px}
+.chave-area{min-width:56px;min-height:48px;display:flex;align-items:center;justify-content:center;flex:0 0 56px}
+.previa{display:flex;gap:6px;flex-wrap:wrap;background:#1b1b1b;border:1px solid var(--linha);border-radius:10px;padding:10px}
+@media (min-width:900px){
+ body{padding-bottom:0}
+ nav.nav-m{display:none}.nav-d{display:flex}
+ h1{font-size:2.2rem}
+ main{padding:24px 16px 48px}
+ .grade2{grid-template-columns:1.4fr 1fr;align-items:start}
+ .menu{grid-template-columns:1fr 1fr}
+ .mao{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .lateral{position:sticky;top:76px}
+ .dois{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="marca" id="marca" href="#/">RINGSIDE</a>
+  <nav class="nav-d" id="nav-d" aria-label="Principal"></nav>
+</div></header>
+<p class="proto">Protótipo com dados de exemplo · nada é gravado nem cobrado</p>
+<main id="conteudo" tabindex="-1"></main>
+<nav class="nav-m" id="nav-m" aria-label="Principal"></nav>
+
+<script>
+'use strict';
+const P = new URLSearchParams(location.search);
+const ST = {
+  marca: (P.get('marca') || 'RINGSIDE').slice(0, 24),
+  cor: /^#?[0-9a-f]{6}$/i.test(P.get('cor') || '') ? '#' + P.get('cor').replace('#', '') : '#d32f2f',
+  pix: 'contato@exemplo.com.br', prazo: '30', brinde: '60',
+  mod: { agenda: true, reserva: true, pagarlocal: true, local: true, lutador: true, duelo: true, cartas: true, historia: true }
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dinheiro = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function aplicaMarca() {
+  document.documentElement.style.setProperty('--cor', ST.cor);
+  $('#marca').textContent = ST.marca || 'RINGSIDE';
+}
+
+/* QR de mentira, só para o desenho */
+function qr(texto, n = 21) {
+  let h = 2166136261; for (const c of texto) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+  const busca = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+  let r = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (busca(x, y)) { const lx = x % (n - 7 > x ? 7 : 1000), ly = y % (n - 7 > y ? 7 : 1000); const ax = x >= n - 7 ? x - (n - 7) : x, ay = y >= n - 7 ? y - (n - 7) : y; on = ax === 0 || ax === 6 || ay === 0 || ay === 6 || (ax >= 2 && ax <= 4 && ay >= 2 && ay <= 4); void lx; void ly; }
+    else on = rnd() > .52;
+    if (on) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  return `<svg class="qrp" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="QR code de exemplo" shape-rendering="crispEdges" fill="#000">${r}</svg>`;
+}
+
+const IC = {
+  inicio: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  local: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  lutador: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  cartas: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>',
+  historia: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 8h8M8 12h8"/>',
+  portaria: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-3"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const ROTAS = [
+  { id: 'inicio', nome: 'Início', mod: null, m: true },
+  { id: 'local', nome: 'Local', mod: 'local', m: true, desc: 'Mapa, pontos de apoio e como chegar' },
+  { id: 'lutador', nome: 'Lutador', mod: 'lutador', m: true, desc: 'Crie a ficha do seu lutador e duele' },
+  { id: 'cartas', nome: 'Cartas', mod: 'cartas', m: true, desc: 'Abra o pacote do check-in' },
+  { id: 'historia', nome: 'História', mod: 'historia', m: true, desc: 'Da luta de feira ao telecatch' },
+  { id: 'portaria', nome: 'Portaria', mod: null, m: false, desc: 'Check-in da equipe na porta do show' },
+  { id: 'ajustes', nome: 'Ajustes', mod: null, m: false, desc: 'Nome, cor, Pix e módulos ligáveis' }
+];
+const ligada = (r) => !r.mod || ST.mod[r.mod];
+function navegacao(atual) {
+  const link = (r, m) => `<a href="#/${r.id === 'inicio' ? '' : r.id}"${r.id === atual ? ' aria-current="page"' : ''}>${m ? ico(r.id) : ''}${r.nome}</a>`;
+  $('#nav-d').innerHTML = ROTAS.filter(ligada).map((r) => link(r, false)).join('');
+  $('#nav-m').innerHTML = ROTAS.filter((r) => r.m && ligada(r)).map((r) => link(r, true)).join('');
+}
+
+/* dados de exemplo */
+const PONTOS = [
+  { id: 'gin', n: 'Ginásio Municipal', d: 'Entrada principal pela Rua das Palmeiras. Abre 2 h antes.', x: 180, y: 118, cor: '#ffc107', l: 'G' },
+  { id: 'est', n: 'Estacionamento', d: '120 vagas. A 2 minutos a pé da entrada. R$ 10 por carro.', x: 275, y: 70, cor: '#42a5f5', l: 'E' },
+  { id: 'bus', n: 'Ponto de ônibus', d: 'Linhas 12 e 31. Desça no ponto Praça Central e siga 400 m.', x: 70, y: 214, cor: '#66bb6a', l: 'O' },
+  { id: 'cmb', n: 'Combo e banheiros', d: 'Dentro do ginásio, no corredor da arquibancada.', x: 280, y: 190, cor: '#ff8a80', l: 'B' },
+  { id: 'ret', n: 'Retirada de ingresso', d: 'Guichê ao lado da portaria. Leve o código e um documento.', x: 118, y: 74, cor: '#ce93d8', l: 'R' }
+];
+const LUTADORES = [
+  { n: 'Corvo', e: 'Vilão', f: 6, a: 5, c: 7, r: 4, g: 'Garra Negra' },
+  { n: 'Titã do Oeste', e: 'Brigão', f: 8, a: 3, c: 5, r: 7, g: 'Prensa Colossal' },
+  { n: 'Dama de Ferro', e: 'Técnico', f: 5, a: 6, c: 6, r: 6, g: 'Chave de Aço' },
+  { n: 'Relâmpago', e: 'Voador', f: 4, a: 9, c: 6, r: 3, g: 'Voadora Trovão' },
+  { n: 'Bruto Silva', e: 'Brigão', f: 7, a: 4, c: 4, r: 8, g: 'Esmaga-Costelas' }
+];
+const ESTILOS = ['Técnico', 'Voador', 'Brigão', 'Vilão'];
+const ATR = [['f', 'Força'], ['a', 'Agilidade'], ['c', 'Carisma'], ['r', 'Resistência']];
+const ERAS = [
+  { t: 'Origens: lutas de feira', a: 'séc. XIX', p: ['Lutadores itinerantes desafiavam o público em feiras e circos. Era a luta de pegada, o catch-as-catch-can.', 'O espetáculo nasceu da mistura entre esporte, teatro e charme de ringue.'] },
+  { t: 'A televisão: o telecatch', a: 'anos 1950 a 1970', p: ['A TV levou a luta para a sala de casa e transformou lutadores em ídolos de bairro.', 'Aqui entra o destaque da promoção: o telecatch e os personagens que marcaram gerações.'] },
+  { t: 'Era dos grandes espetáculos', a: 'anos 1980 e 1990', p: ['Arenas lotadas, rivalidades épicas e cinturões que valiam mais que o dinheiro.', 'Surgem as facções e as grandes narrativas de temporada.'] },
+  { t: 'Cena independente de hoje', a: 'atualidade', p: ['Federações regionais mantêm a tradição viva, show a show, com público próximo do ringue.', 'É o lugar da promoção: histórias locais, lutadores da cidade e fãs que viram parte do elenco.'] }
+];
+const TERMOS = [['Face', 'o mocinho, que o público apoia'], ['Heel', 'o vilão, que o público adora vaiar'], ['Kayfabe', 'o pacto de acreditar na história do ringue'], ['Feud', 'rivalidade longa entre dois lutadores'], ['Promo', 'discurso ao microfone antes da luta']];
+
+/* estado */
+const S = {
+  f: { nome: '', estilo: 'Técnico', golpe: '', pts: { f: 3, a: 3, c: 3, r: 3 }, salvo: false },
+  duelo: { op: 0, res: null },
+  pacote: { fase: 0, cartas: [], viradas: [] },
+  ponto: 'gin',
+  busca: '', ultimo: null, foco: null,
+  res: [
+    { cod: 'RG-4F7K', nome: 'Ana Souza', lugar: 'Ringside · F2 · A5', qtd: 1, pag: 'pago', st: 'espera' },
+    { cod: 'RG-9M2Q', nome: 'Bruno Lima', lugar: 'Cadeira · livre', qtd: 2, pag: 'local', valor: 80, st: 'espera' },
+    { cod: 'RG-1X8B', nome: 'Carla Dias', lugar: 'Arquibancada · livre', qtd: 1, pag: 'pago', st: 'entrou' },
+    { cod: 'RG-7T3C', nome: 'Diego Rocha', lugar: 'Ringside · F1 · A3', qtd: 1, pag: 'local', valor: 60, st: 'expirado' },
+    { cod: 'RG-5N6P', nome: 'Elisa Prado', lugar: 'Cortesia · livre', qtd: 2, pag: 'gratis', st: 'espera' }
+  ]
+};
+const RAR = { comum: 'Comum', rara: 'Rara', lendaria: 'Lendária' };
+const usados = (p) => ATR.reduce((s, [k]) => s + p[k], 0);
+const TOTAL_PTS = 16;
+
+function carta(o) {
+  const ini = esc((o.n || '?').trim().charAt(0).toUpperCase() || '?');
+  return `<article class="carta ${o.rar || 'comum'}" aria-label="Carta ${esc(o.n || 'sem nome')}, ${RAR[o.rar || 'comum']}">
+  <div class="carta-in">
+    <div class="topo-c"><span class="nome">${esc(o.n || 'Seu lutador')}</span><span class="raridade">${RAR[o.rar || 'comum']}</span></div>
+    <div class="arte" aria-hidden="true">${ini}</div>
+    <div class="atrs">${ATR.map(([k, nm]) => `<div><span>${nm}</span><b>${o[k]}</b></div>`).join('')}</div>
+    <div class="golpe">${esc(o.e)} · golpe final: <b>${esc(o.g || '—')}</b></div>
+  </div></article>`;
+}
+function verso() { return `<div class="carta verso" aria-hidden="true"><div class="carta-in">${esc(ST.marca)}</div></div>`; }
+
+/* telas */
+function telaInicio() {
+  return `<div class="pilha"><h1>Rodada 2</h1><p class="suave">Local e como chegar, lutador do fã, pacote de cartas, história, portaria e ajustes da promoção.</p>
+  <div class="menu">${ROTAS.filter((r) => r.id !== 'inicio').map((r) => ligada(r)
+    ? `<a class="cartao" href="#/${r.id}">${ico(r.id)}<span><b>${r.nome}</b><span class="suave">${r.desc}</span></span></a>`
+    : `<div class="cartao menu-off" aria-disabled="true" style="opacity:.45;display:flex;gap:14px;align-items:center;min-height:72px">${ico(r.id)}<span><b>${r.nome}</b><span class="suave">Módulo desligado nos Ajustes</span></span></div>`).join('')}</div></div>`;
+}
+
+function telaLocal() {
+  const p = PONTOS.find((x) => x.id === S.ponto);
+  const q = encodeURIComponent('Ginásio Municipal, Chapecó');
+  const pinos = PONTOS.map((x) => `<g class="pino" role="button" tabindex="0" data-k="pino-${x.id}" data-ponto="${x.id}" aria-pressed="${x.id === S.ponto}" aria-label="${esc(x.n)}"><circle cx="${x.x}" cy="${x.y}" r="24" fill="${x.cor}"/><text x="${x.x}" y="${x.y + 5}">${x.l}</text></g>`).join('');
+  return `<div class="grade2"><div class="pilha"><h1>Local do show</h1>
+  <svg class="mapa" viewBox="0 0 360 290" role="img" aria-label="Mapa ilustrado com o ginásio, estacionamento, ponto de ônibus, banheiros e retirada de ingresso">
+    <rect width="360" height="290" fill="#171717"/>
+    <g fill="#222"><rect x="8" y="8" width="90" height="70" rx="6"/><rect x="8" y="110" width="90" height="70" rx="6"/><rect x="250" y="110" width="102" height="60" rx="6"/><rect x="120" y="205" width="110" height="75" rx="6"/><rect x="250" y="206" width="102" height="76" rx="6"/></g>
+    <g stroke="#3a3a3a" stroke-linecap="round" fill="none"><path d="M0 98H360" stroke-width="16"/><path d="M110 0V290" stroke-width="16"/><path d="M240 98V290" stroke-width="12"/><path d="M0 195H240" stroke-width="12"/></g>
+    <path d="M70 214L110 195 110 98 180 98 180 118" stroke="${'#ffc107'}" stroke-width="4" stroke-dasharray="7 6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pinos}</svg>
+  <div class="legenda suave" style="font-size:.82rem">Linha tracejada: caminho a pé do ponto de ônibus até a porta.</div>
+  <ul class="pontos" aria-label="Pontos de localização">${PONTOS.map((x) => `<li><button data-k="ponto-${x.id}" data-ponto="${x.id}" aria-pressed="${x.id === S.ponto}"><span class="bola" style="background:${x.cor}">${x.l}</span><span><b>${esc(x.n)}</b></span></button></li>`).join('')}</ul></div>
+  <div class="pilha lateral"><section class="cartao" aria-live="polite"><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p></section>
+  <section class="cartao pilha"><h2>Como chegar</h2>
+    <a class="btn bloco" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
+    <a class="btn sec bloco" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener noreferrer">Abrir no Waze</a>
+    <ol class="como"><li><span><b>De carro:</b> siga pela Av. Principal e entre à direita na Rua das Palmeiras.</span></li><li><span><b>De ônibus:</b> linhas 12 ou 31 até a Praça Central, depois 400 m a pé.</span></li><li><span><b>Chegue cedo:</b> o lugar reservado é liberado até 30 min antes do início.</span></li></ol>
+    <p class="suave" style="font-size:.8rem">Endereço e mapa de exemplo. No produto real o mapa vem do OpenStreetMap.</p></section></div></div>`;
+}
+
+function telaLutador() {
+  const f = S.f, livre = TOTAL_PTS - usados(f.pts);
+  const eu = { n: f.nome.trim() || 'Seu lutador', e: f.estilo, g: f.golpe.trim() || 'Golpe a definir', rar: 'comum', ...f.pts };
+  const ficha = `${ST.marca}|${eu.n}|${eu.e}|${f.pts.f}${f.pts.a}${f.pts.c}${f.pts.r}`;
+  const op = LUTADORES[S.duelo.op];
+  const duelo = ST.mod.duelo ? `<section class="cartao pilha" aria-labelledby="h-d"><h2 id="h-d">Duelo</h2>
+    <div class="estilos" role="group" aria-label="Escolha o adversário">${LUTADORES.map((l, i) => `<button class="sel" data-k="op-${i}" data-op="${i}" aria-pressed="${i === S.duelo.op}">${esc(l.n)}</button>`).join('')}</div>
+    <button class="btn ouro bloco" data-k="duelar" data-acao="duelar">Desafiar ${esc(op.n)}</button>
+    <div aria-live="polite">${S.duelo.res ? S.duelo.res : '<p class="suave">O resultado sai de três rodadas comparando os atributos.</p>'}</div></section>` : '';
+  return `<div class="grade2"><div class="pilha"><h1>Crie o seu lutador</h1>
+  <section class="cartao pilha" aria-labelledby="h-f"><h2 id="h-f">Ficha</h2>
+    <label class="campo">Nome do lutador<input class="in" id="f-nome" maxlength="18" value="${esc(f.nome)}" placeholder="Ex.: Trovão do Sul" autocomplete="off"></label>
+    <div><b style="font-size:.92rem">Estilo</b><div class="estilos" role="group" aria-label="Estilo de luta" style="margin-top:6px">${ESTILOS.map((e) => `<button class="sel" data-k="est-${e}" data-estilo="${e}" aria-pressed="${e === f.estilo}">${e}</button>`).join('')}</div></div>
+    <label class="campo">Golpe final<input class="in" id="f-golpe" maxlength="22" value="${esc(f.golpe)}" placeholder="Ex.: Voadora do Trovão" autocomplete="off"></label>
+    <div class="pts"><div class="linha entre"><b>Atributos</b><span class="chip" aria-live="polite">${livre} ponto${livre === 1 ? '' : 's'} livre${livre === 1 ? '' : 's'}</span></div>
+    ${ATR.map(([k, nm]) => `<div class="linha"><span>${nm}</span><div class="mais-menos"><button data-k="menos-${k}" data-atr="${k}" data-d="-1" aria-label="Diminuir ${nm}"${f.pts[k] <= 1 ? ' disabled' : ''}>−</button><output aria-label="${nm}">${f.pts[k]}</output><button data-k="mais-${k}" data-atr="${k}" data-d="1" aria-label="Aumentar ${nm}"${livre <= 0 || f.pts[k] >= 9 ? ' disabled' : ''}>+</button></div></div>`).join('')}</div>
+    <button class="btn bloco" data-k="salvar" data-acao="salvar">Salvar ficha</button>
+    ${f.salvo ? '<div class="aviso ok" role="status">Ficha salva. Mostre o QR da ficha na portaria e o staff lê no show: ela vira carta.</div>' : ''}</section>
+  ${duelo}</div>
+  <div class="pilha lateral"><h2>Prévia da carta</h2>${carta(eu)}
+    <section class="cartao linha" style="flex-wrap:nowrap">${qr(ficha)}<span class="suave" style="font-size:.88rem">QR da ficha. É lido na portaria do show para imprimir ou liberar a carta.</span></section></div></div>`;
+}
+
+function hash(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function duelar() {
+  const f = S.f, op = LUTADORES[S.duelo.op], eu = f.pts, nome = f.nome.trim() || 'Você';
+  let h = hash(nome + op.n + usados(eu)), pe = 0, po = 0, log = '';
+  const aleat = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >> 16) % 3; };
+  [['f', 'Força'], ['a', 'Agilidade'], ['r', 'Resistência']].forEach(([k, nm], i) => {
+    const a = eu[k] + aleat(), b = op[k] + aleat(), v = a > b ? nome : b > a ? op.n : null;
+    if (a > b) pe++; else if (b > a) po++;
+    log += `<li><b>Rodada ${i + 1} · ${nm}:</b> ${esc(nome)} ${a} × ${b} ${esc(op.n)} → ${v ? 'ponto de ' + esc(v) : 'empate'}</li>`;
+  });
+  let fim;
+  if (pe === po) { const v = eu.c + aleat() >= op.c + aleat() ? nome : op.n; fim = `Empate nos pontos. O carisma decide: <b>${esc(v)}</b> leva a plateia.`; pe += v === nome ? 1 : 0; po += v === nome ? 0 : 1; }
+  else fim = `Vitória de <b>${esc(pe > po ? nome : op.n)}</b> por ${Math.max(pe, po)} a ${Math.min(pe, po)}.`;
+  S.duelo.res = `<ol class="rodadas">${log}</ol><div class="aviso ${pe > po ? 'ok' : 'erro'}" style="margin-top:10px" role="status">${fim}</div>`;
+}
+
+function sorteio() {
+  const pesos = [['comum', 60], ['rara', 30], ['lendaria', 10]];
+  return Array.from({ length: 5 }, () => {
+    let x = Math.random() * 100, rar = 'comum';
+    for (const [r, p] of pesos) { if ((x -= p) < 0) { rar = r; break; } }
+    const l = LUTADORES[Math.floor(Math.random() * LUTADORES.length)];
+    const b = rar === 'lendaria' ? 1 : 0;
+    return { n: l.n, e: l.e, g: l.g, rar, f: Math.min(10, l.f + b), a: Math.min(10, l.a + b), c: Math.min(10, l.c + b), r: Math.min(10, l.r + b) };
+  });
+}
+function telaCartas() {
+  const p = S.pacote;
+  if (p.fase === 0) return `<div class="pilha" style="text-align:center"><h1>Pacote do check-in</h1><p class="suave">Quem faz o check-in no show ganha um pacote de cartas dos lutadores da noite. É sempre grátis.</p>
+    <div class="pacote" aria-hidden="true"><span style="font-size:1.6rem">${esc(ST.marca)}</span><small>Pacote da noite<br>5 cartas</small></div>
+    <button class="btn ouro" style="justify-self:center" data-k="abrir" data-acao="abrir">Abrir pacote</button></div>`;
+  const todas = p.viradas.every(Boolean);
+  const mao = p.cartas.map((c, i) => p.viradas[i]
+    ? `<div class="pop">${carta(c)}</div>`
+    : `<button data-k="virar-${i}" data-virar="${i}" aria-label="Virar carta ${i + 1} de 5">${verso()}</button>`).join('');
+  const lend = p.cartas.some((c, i) => p.viradas[i] && c.rar === 'lendaria');
+  return `<div class="pilha"><h1>Suas cartas</h1>
+  <div class="linha entre"><span class="suave">${p.viradas.filter(Boolean).length} de 5 viradas</span><span class="chip">Coleção ${7 + p.viradas.filter(Boolean).length}/24</span></div>
+  <div class="mao">${mao}</div>
+  <div aria-live="polite">${lend ? '<div class="aviso ok" role="status">Carta lendária! Mostre para a equipe e ganhe um aplauso da plateia.</div>' : ''}</div>
+  <div class="linha"><button class="btn" data-k="todas" data-acao="todas"${todas ? ' disabled' : ''}>Virar todas</button><button class="btn sec" data-k="outro" data-acao="outro">Abrir outro (demonstração)</button></div></div>`;
+}
+
+function telaHistoria() {
+  return `<div class="grade2"><div class="pilha"><h1>História da luta livre</h1>
+  <div class="aviso">Texto de exemplo. O conteúdo de verdade vem da pesquisa e é editável pelo administrador.</div>
+  ${ERAS.map((e, i) => `<details class="era"${i === 1 ? ' open' : ''}><summary><span><b>${esc(e.t)}</b><br><span class="suave" style="font-size:.85rem">${esc(e.a)}</span></span></summary><div class="corpo-e">${e.p.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>`).join('')}</div>
+  <section class="cartao lateral" aria-labelledby="h-t"><h2 id="h-t">Glossário rápido</h2><div class="termos">${TERMOS.map(([t, d]) => `<div><b>${t}</b><br><span class="suave">${d}</span></div>`).join('')}</div></section></div>`;
+}
+
+function telaPortaria() {
+  const tot = S.res.reduce((s, r) => s + r.qtd, 0), ent = S.res.filter((r) => r.st === 'entrou').reduce((s, r) => s + r.qtd, 0);
+  const q = S.busca.trim().toLowerCase();
+  const lista = S.res.filter((r) => !q || r.cod.toLowerCase().includes(q) || r.nome.toLowerCase().includes(q));
+  const badge = (r) => r.st === 'entrou' ? '<span class="chip ok">Já entrou</span>' : r.st === 'expirado' ? '<span class="chip verm">Reserva expirada</span>' : r.pag === 'pago' ? '<span class="chip ok">Pago</span>' : r.pag === 'gratis' ? '<span class="chip">Cortesia</span>' : r.paga ? '<span class="chip ok">Pago no local</span>' : '<span class="chip verm">A pagar no local</span>';
+  const acao = (r) => {
+    if (r.st !== 'espera') return '';
+    const devendo = r.pag === 'local' && !r.paga;
+    if (devendo && !ST.mod.pagarlocal) return '<p class="suave">Pagamento no local desligado: só entra com ingresso pago antes.</p>';
+    return devendo ? `<button class="btn ouro bloco" data-k="cobra-${r.cod}" data-cobra="${r.cod}">Cobrar ${dinheiro(r.valor)} e liberar</button>` : `<button class="btn bloco" data-k="entra-${r.cod}" data-entra="${r.cod}">Dar entrada</button>`;
+  };
+  return `<div class="pilha"><h1>Portaria</h1>
+  <div class="stat"><div><b>${ent}</b><span>Entraram</span></div><div><b>${tot - ent}</b><span>Faltam</span></div><div><b>${tot}</b><span>Total</span></div></div>
+  <div aria-live="polite">${S.ultimo || ''}</div>
+  <div class="dois"><label class="campo">Buscar por código ou nome<input class="in" id="busca" value="${esc(S.busca)}" placeholder="RG-4F7K ou Ana" autocomplete="off"></label>
+  <div style="align-self:end"><button class="btn sec bloco" data-k="ler" data-acao="ler">Ler QR (simulado)</button></div></div>
+  <ul class="reservas">${lista.length ? lista.map((r) => `<li><div class="linha entre"><div><b>${esc(r.nome)}</b><br><span class="suave" style="font-size:.88rem">${esc(r.cod)} · ${r.qtd} ingresso${r.qtd > 1 ? 's' : ''} · ${esc(r.lugar)}</span></div>${badge(r)}</div>${acao(r)}</li>`).join('') : '<li class="suave">Nenhuma reserva encontrada.</li>'}</ul></div>`;
+}
+
+function telaAjustes() {
+  const nomes = { agenda: 'Agenda de shows', reserva: 'Reserva com mapa de lugares', pagarlocal: 'Pagar no local', local: 'Local e como chegar', lutador: 'Lutador do fã', duelo: 'Duelo entre lutadores', cartas: 'Cartas e pacotes', historia: 'História' };
+  const itens = ROTAS.filter((r) => r.m && ligada(r));
+  return `<div class="grade2"><div class="pilha"><h1>Ajustes da promoção</h1>
+  <section class="cartao pilha" aria-labelledby="h-m"><h2 id="h-m">Marca</h2>
+    <label class="campo">Nome<input class="in" id="a-nome" maxlength="24" value="${esc(ST.marca)}" autocomplete="off"></label>
+    <label class="campo">Cor principal<input class="in" id="a-cor" type="color" value="${esc(ST.cor)}"></label>
+    <label class="campo">Chave Pix da empresa<input class="in" id="a-pix" value="${esc(ST.pix)}" autocomplete="off"></label>
+    <div class="dois"><label class="campo">Prazo para chegar<select class="in" id="a-prazo">${['15', '30', '45', '60'].map((v) => `<option value="${v}"${ST.prazo === v ? ' selected' : ''}>${v} min antes do show</option>`).join('')}</select></label>
+    <label class="campo">Brinde até<select class="in" id="a-brinde">${['30', '60', '90'].map((v) => `<option value="${v}"${ST.brinde === v ? ' selected' : ''}>${v} min antes do show</option>`).join('')}</select></label></div></section>
+  <section class="cartao" aria-labelledby="h-mo"><h2 id="h-mo">Módulos</h2>${Object.keys(nomes).map((k) => `<div class="modulo"><span id="m-${k}">${nomes[k]}</span><span class="chave-area"><button class="chave" role="switch" aria-checked="${ST.mod[k]}" aria-labelledby="m-${k}" data-k="mod-${k}" data-mod="${k}"></button></span></div>`).join('')}</section></div>
+  <section class="cartao pilha lateral" aria-labelledby="h-p"><h2 id="h-p">Prévia do menu</h2><div class="previa" aria-live="polite">${itens.map((r) => `<span class="chip">${r.nome}</span>`).join('')}</div><p class="suave" style="font-size:.88rem">Desligar um módulo some com o item do menu e bloqueia a página. O ajuste vale já nesta tela de demonstração.</p></section></div>`;
+}
+
+function telaOff(r) { return `<div class="pilha"><h1>${r.nome}</h1><div class="aviso">Este módulo está desligado pelo administrador.</div><a class="btn sec" href="#/ajustes" style="justify-self:start">Ir para os Ajustes</a></div>`; }
+
+const TELAS = { inicio: telaInicio, local: telaLocal, lutador: telaLutador, cartas: telaCartas, historia: telaHistoria, portaria: telaPortaria, ajustes: telaAjustes };
+let rotaAtual = 'inicio';
+function render(foco) {
+  const id = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'inicio';
+  const r = ROTAS.find((x) => x.id === id) || ROTAS[0];
+  const mudou = r.id !== rotaAtual; rotaAtual = r.id;
+  navegacao(r.id);
+  $('#conteudo').innerHTML = ligada(r) ? TELAS[r.id]() : telaOff(r);
+  document.title = r.nome + ' · protótipo 2';
+  if (mudou) { window.scrollTo(0, 0); $('#conteudo').focus({ preventScroll: true }); }
+  if (foco) { const e = $(`[data-k="${foco}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); }
+}
+
+/* eventos */
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-k]'); if (!t) return;
+  const d = t.dataset;
+  if (d.ponto) S.ponto = d.ponto;
+  else if (d.estilo) S.f.estilo = d.estilo;
+  else if (d.atr) { const p = S.f.pts, v = p[d.atr] + Number(d.d); if (v >= 1 && v <= 9 && usados(p) + Number(d.d) <= TOTAL_PTS) p[d.atr] = v; S.f.salvo = false; }
+  else if (d.op) { S.duelo.op = Number(d.op); S.duelo.res = null; }
+  else if (d.acao === 'duelar') duelar();
+  else if (d.acao === 'salvar') S.f.salvo = true;
+  else if (d.acao === 'abrir') S.pacote = { fase: 1, cartas: sorteio(), viradas: [false, false, false, false, false] };
+  else if (d.virar) S.pacote.viradas[Number(d.virar)] = true;
+  else if (d.acao === 'todas') S.pacote.viradas = S.pacote.viradas.map(() => true);
+  else if (d.acao === 'outro') S.pacote = { fase: 0, cartas: [], viradas: [] };
+  else if (d.entra || d.cobra) {
+    const r = S.res.find((x) => x.cod === (d.entra || d.cobra));
+    if (d.cobra) r.paga = true;
+    r.st = 'entrou';
+    S.ultimo = `<div class="aviso ok" role="status"><b>Entrada liberada · ${esc(r.nome)}</b><br>${esc(r.lugar)} · ${r.qtd} pessoa${r.qtd > 1 ? 's' : ''}<br>Pacote de cartas liberado. Brinde: sim, se chegou até ${ST.brinde} min antes do show.</div>`;
+  }
+  else if (d.acao === 'ler') { S.busca = 'RG-4F7K'; }
+  else if (d.mod) { ST.mod[d.mod] = !ST.mod[d.mod]; }
+  else return;
+  render(d.k);
+});
+document.addEventListener('keydown', (ev) => {
+  const g = ev.target.closest && ev.target.closest('g[role=button]');
+  if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.id === 'f-nome') { S.f.nome = t.value; S.f.salvo = false; refazCarta(); }
+  else if (t.id === 'f-golpe') { S.f.golpe = t.value; S.f.salvo = false; refazCarta(); }
+  else if (t.id === 'busca') { S.busca = t.value; const p = t.selectionStart; render(); const n = $('#busca'); n.focus(); n.setSelectionRange(p, p); }
+  else if (t.id === 'a-nome') { ST.marca = t.value; aplicaMarca(); }
+  else if (t.id === 'a-cor') { ST.cor = t.value; aplicaMarca(); }
+  else if (t.id === 'a-pix') ST.pix = t.value;
+  else if (t.id === 'a-prazo') ST.prazo = t.value;
+  else if (t.id === 'a-brinde') ST.brinde = t.value;
+});
+function refazCarta() { // atualiza só a carta para não perder o foco do campo
+  const lat = $('.lateral'); if (!lat) return;
+  const f = S.f, eu = { n: f.nome.trim() || 'Seu lutador', e: f.estilo, g: f.golpe.trim() || 'Golpe a definir', rar: 'comum', ...f.pts };
+  const antiga = $('.carta', lat), nova = document.createElement('div'); nova.innerHTML = carta(eu); antiga.replaceWith(nova.firstElementChild);
+  const aviso = $('.aviso.ok'); if (aviso && aviso.textContent.startsWith('Ficha salva')) aviso.remove();
+}
+window.addEventListener('hashchange', () => render());
+aplicaMarca();
+render();
+</script>
+</body>
+</html>
