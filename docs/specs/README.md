@@ -48,3 +48,4 @@ O OpenAPI (`/docs`) continua sendo gerado pelo código (*code-first*, com FastAP
 | [003-vitrine](003-vitrine/spec.md) | Catálogo público e detalhe do produto | RF05, RF06 |
 | [004-pedido](004-pedido/spec.md) | Carrinho e fechamento de pedido | RF07, RF08 |
 | [005-gestao-pedidos](005-gestao-pedidos/spec.md) | Meus pedidos, perfil e gestão de pedidos | RF09, RF10, perfil |
+| [006-tema-wrestling](006-tema-wrestling/spec.md) | Lutadores, facções, cinturões (com interino), eventos e card de lutas | Tema do projeto |

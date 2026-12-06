@@ -80,6 +80,11 @@ class ProdutoEntrada(BaseModel):
     categoria_id: CategoriaId
     imagem_url: ImagemUrl = None
     ativo: bool = True
+    # Vínculos com o tema: opcionais e combináveis. Omitido na edição = fica como está.
+    evento_id: CategoriaId | None = None
+    lutador_id: CategoriaId | None = None
+    faccao_id: CategoriaId | None = None
+    cinturao_id: CategoriaId | None = None
 
 
 class ProdutoSaida(BaseModel):
@@ -97,6 +102,10 @@ class ProdutoSaida(BaseModel):
                     "ativo": True,
                     "criado_em": "2026-12-01T10:00:00-03:00",
                     "categoria": {"id": 1, "nome": "Camisetas"},
+                    "evento_id": 1,
+                    "lutador_id": 1,
+                    "faccao_id": None,
+                    "cinturao_id": None,
                 }
             ]
         },
@@ -111,6 +120,10 @@ class ProdutoSaida(BaseModel):
     ativo: bool
     criado_em: datetime
     categoria: CategoriaResumo
+    evento_id: int | None
+    lutador_id: int | None
+    faccao_id: int | None
+    cinturao_id: int | None
 
 
 class ProdutoPublico(BaseModel):

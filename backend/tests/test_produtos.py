@@ -145,6 +145,7 @@ def test_ca06_admin_cria_produto_e_o_preco_volta_como_texto(cliente, cabecalho_a
     assert corpo["categoria"] == {"id": categoria.id, "nome": "Camisetas"}
     assert set(corpo) == {
         "id", "nome", "descricao", "preco", "estoque", "imagem_url", "ativo", "criado_em", "categoria",
+        "evento_id", "lutador_id", "faccao_id", "cinturao_id",  # vínculos (fase 6)
     }
 
 
@@ -208,13 +209,13 @@ def test_ca07_valor_fora_das_regras_responde_422_no_campo(
 
 def test_ca07_campo_obrigatorio_e_campo_desconhecido(cliente, cabecalho_admin, criar_categoria):
     categoria = criar_categoria()
-    corpo = dados(categoria.id, evento_id=1)
+    corpo = dados(categoria.id, destaque=True)
     del corpo["preco"]
 
     resposta = cliente.post("/produtos", json=corpo, headers=cabecalho_admin)
 
     assert resposta.status_code == 422
-    assert {e["campo"] for e in resposta.json()["erros"]} == {"preco", "evento_id"}
+    assert {e["campo"] for e in resposta.json()["erros"]} == {"preco", "destaque"}
 
 
 def test_ca07_opcionais_em_branco_viram_nulos(cliente, cabecalho_admin, criar_categoria):

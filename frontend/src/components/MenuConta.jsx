@@ -33,7 +33,7 @@ export default function MenuConta({ nome, ehAdmin, aoSair }) {
       </Box>
 
       <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, minWidth: 0 }}>
-        <Typography noWrap sx={{ maxWidth: { sm: 180, md: 320 } }}>{nome}</Typography>
+        <Typography noWrap sx={{ maxWidth: { sm: 180, md: 100, lg: 260 } }}>{nome}</Typography>
         {ehAdmin && <Button component={RouterLink} to="/admin">Admin</Button>}
         {!ehAdmin && <Button component={RouterLink} to="/meus-pedidos">Meus pedidos</Button>}
         <Button component={RouterLink} to="/perfil">Perfil</Button>

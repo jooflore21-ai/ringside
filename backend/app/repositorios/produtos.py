@@ -58,6 +58,12 @@ def _curinga_literal(texto: str) -> str:
     return texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
+def contem(coluna, termo: str):
+    """`coluna` contém `termo`, sem diferenciar maiúsculas nem acentos."""
+    sem_acento = func.lower(func.translate(coluna, _COM_ACENTO, _SEM_ACENTO))
+    return sem_acento.like(f"%{_curinga_literal(normalizar(termo))}%", escape="\\")
+
+
 def _visiveis():
     """Produto ativo, de categoria ativa. O JOIN já traz a categoria, sem uma consulta por produto."""
     return (Produto.ativo.is_(True), Categoria.ativo.is_(True))
@@ -68,8 +74,7 @@ def listar_vitrine(
 ) -> tuple[list[Produto], int]:
     filtros = list(_visiveis())
     if busca:
-        nome = func.lower(func.translate(Produto.nome, _COM_ACENTO, _SEM_ACENTO))
-        filtros.append(nome.like(f"%{_curinga_literal(normalizar(busca))}%", escape="\\"))
+        filtros.append(contem(Produto.nome, busca))
     if categoria_id is not None:
         filtros.append(Produto.categoria_id == categoria_id)
 
@@ -93,6 +98,18 @@ def buscar_visivel(sessao: Session, produto_id: int) -> Produto | None:
         .options(contains_eager(Produto.categoria))
         .where(Produto.id == produto_id, *_visiveis())
     )
+
+
+def listar_visiveis_ligados(sessao: Session, coluna, valor: int) -> list[Produto]:
+    """Produtos à venda ligados a um evento, lutador, facção ou cinturão (`coluna`)."""
+    consulta = (
+        select(Produto)
+        .join(Produto.categoria)
+        .options(contains_eager(Produto.categoria))
+        .where(coluna == valor, *_visiveis())
+        .order_by(func.lower(Produto.nome), Produto.id)
+    )
+    return list(sessao.scalars(consulta))
 
 
 # --- Compra -------------------------------------------------------------------
